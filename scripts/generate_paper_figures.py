@@ -186,7 +186,7 @@ def make_fig2(all_data):
     axes[1].set_xlabel("Total LLM API Calls (20 Episodes)")
     axes[1].set_ylabel("Mean Best Cost at Episode 5 ($ ↓)")
     axes[1].set_xlim(2100, 4300)
-    axes[1].set_ylim(720, 1085)
+    axes[1].set_ylim(630, 1085)
     axes[1].grid(alpha=0.25)
 
     fig.tight_layout()
