@@ -39,3 +39,6 @@ bash scripts/run_dirB_ablation.sh 3 2
 | **B3a: Anti-Cycle Tax Only** | 904.5 ± 105.9 | 1031.1 | 2/3 | 12.3 | 2.0 | 3,499 |
 | **B3b: Adaptive Rent Only** | 754.9 ± 183.0 | 1035.0 | 2/3 | 12.3 | 3.3 | 3,775 |
 | **B3: Tax + Adaptive Rent (Ours)** | **668.8 ± 61.7** | **674.0** | **3/3** | 12.0 | 0.0 | 3,691 |
+
+## Experimental Logs & Large Run Artifacts
+The 18 raw CloudCast run JSON files (`outputs/dirB/*.json`, ~6-7 MB each) and 18 execution logs (`logs/*.log`) are intentionally excluded from this Git repository due to file size and are preserved locally as experimental evidence. They will be shared separately (e.g., as GitHub Release assets or compact summaries).

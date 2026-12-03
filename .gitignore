@@ -74,6 +74,7 @@ outputs/
 
 # OS
 .DS_Store
+._*
 Thumbs.db
 
 # Testing
@@ -106,3 +107,6 @@ CLAUDE.md
 
 # Keep vector PDF figures for the paper
 !paper/figures/*.pdf
+
+# Unpacked staging folder (tracked via paper/arxiv_submission.tar.gz)
+paper/arxiv_submission/

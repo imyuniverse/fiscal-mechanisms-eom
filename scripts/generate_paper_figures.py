@@ -29,7 +29,7 @@ FIG_DIR = Path("paper/figures")
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 GROUPS = [
-    ("B0_no_evo", "B0: No Evolution (Persistent WS)", "#666666", "--", "o"),
+    ("B0_no_evo", "B0: Fixed Roster, No Evo", "#666666", "--", "o"),
     ("B1_vanilla_eom", "B1: Vanilla EoM", "#1f77b4", "-", "s"),
     ("B2_static_high_rent", "B2: Static High Rent (4x)", "#e66101", "-.", "^"),
     ("B3a_tax_only", "B3a: Anti-Cycle Tax Only", "#7b3294", ":", "v"),
@@ -91,20 +91,20 @@ def make_fig1(all_data):
 
         lw = 2.2 if prefix in ("B1_vanilla_eom", "B2_static_high_rent", "B3_tax_adaptive_rent") else 1.5
         axes[0].plot(xs, mc, label=label, color=color, linestyle=ls, lw=lw)
-        axes[0].fill_between(xs, np.clip(mc - sc, 580, 1080), np.clip(mc + sc, 580, 1080), color=color, alpha=0.10)
+        axes[0].fill_between(xs, mc - sc, mc + sc, color=color, alpha=0.10)
 
         axes[1].plot(xs, mp, label=label, color=color, linestyle=ls, lw=lw)
         axes[1].fill_between(xs, mp - sp, mp + sp, color=color, alpha=0.10)
 
         axes[2].plot(mcalls, mc, label=label, color=color, linestyle=ls, lw=lw)
 
-    axes[0].axhline(673, color="black", linestyle=":", lw=1.1, label="Paper EoM Mean ($673)")
-    axes[0].axhline(930, color="#b2182b", linestyle=":", lw=1.0, alpha=0.7, label="Paper OpenEvolve ($930)")
-    axes[0].set_title("(a) Best Egress Cost vs. Episode")
+    axes[0].axhline(673, color="black", linestyle=":", lw=1.1, label="Prior EoM (GPT-5-mini, $673)")
+    axes[0].axhline(930, color="#b2182b", linestyle=":", lw=1.0, alpha=0.7, label="Prior OpenEvolve (GPT-5-mini, $930)")
+    axes[0].set_title("(a) Running-Best Cost vs. Episode")
     axes[0].set_xlabel("Episode")
-    axes[0].set_ylabel("Best Total Cost ($ ↓)")
+    axes[0].set_ylabel("Running-Best Cost ($ ↓)")
     axes[0].set_xlim(1, 20)
-    axes[0].set_ylim(590, 1080)
+    axes[0].set_ylim(540, 1210)
     axes[0].grid(alpha=0.25)
 
     axes[1].set_title("(b) Active Population Size")
@@ -117,7 +117,7 @@ def make_fig1(all_data):
     axes[2].axhline(673, color="black", linestyle=":", lw=1.1)
     axes[2].set_title("(c) Cost vs. Cumulative LLM Calls")
     axes[2].set_xlabel("Cumulative LLM API Calls")
-    axes[2].set_ylabel("Best Total Cost ($ ↓)")
+    axes[2].set_ylabel("Running-Best Cost ($ ↓)")
     axes[2].set_ylim(590, 1080)
     axes[2].grid(alpha=0.25)
 
@@ -131,9 +131,9 @@ def make_fig1(all_data):
 
 
 def make_fig2(all_data):
-    fig, axes = plt.subplots(1, 2, figsize=(10.8, 3.8), dpi=300)
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 3.9), dpi=300)
 
-    short_labels = ["B0\nNo Evo", "B1\nVanilla", "B2\nHigh Rent", "B3a\nTax Only", "B3b\nAdp. Rent", "B3\nTax+Adp."]
+    short_labels = ["B0\nFixed\nNo Evo", "B1\nVanilla\nEoM", "B2\nHigh\nRent", "B3a\nTax\nOnly", "B3b\nAdp.\nRent", "B3\nTax+\nAdp."]
     x_pos = np.arange(len(GROUPS))
 
     # Panel (a): Per-seed final cost + mean bar
@@ -148,24 +148,24 @@ def make_fig2(all_data):
         axes[0].scatter(idx + jitter, vals, color=color, edgecolor="black", s=48, zorder=5)
 
     axes[0].bar(x_pos, means, width=0.52, color=colors, alpha=0.28, edgecolor="black", lw=0.8)
-    axes[0].axhline(673, color="black", linestyle=":", lw=1.1, label="Paper EoM Mean ($673)")
+    axes[0].axhline(673, color="black", linestyle=":", lw=1.1, label="Prior EoM (GPT-5-mini, $673)")
     axes[0].axhline(1035, color="gray", linestyle="--", lw=0.9, alpha=0.6, label="Seed Dijkstra ($1035)")
     axes[0].set_xticks(x_pos)
     axes[0].set_xticklabels(short_labels)
-    axes[0].set_ylabel("Final Best Cost ($ ↓)")
+    axes[0].set_ylabel("Final Running-Best Cost ($ ↓)")
     axes[0].set_ylim(560, 1085)
     axes[0].set_title("(a) Per-Seed Final Cost Distribution (n=3)")
     axes[0].grid(axis="y", alpha=0.25)
     axes[0].legend(loc="lower left", frameon=True, framealpha=0.85)
 
-    # Panel (b): Episode-5 Cost vs Total Bankruptcies (Early Speed vs Selection Pressure)
+    # Panel (b): Episode-5 Cost vs Total API Calls annotated with mean bankruptcies
     offsets = {
-        "B0_no_evo": (8, -4),
-        "B1_vanilla_eom": (-58, -16),
-        "B2_static_high_rent": (-66, -14),
-        "B3a_tax_only": (-66, 8),
-        "B3b_adaptive_rent_only": (8, 6),
-        "B3_tax_adaptive_rent": (8, -4),
+        "B0_no_evo": (10, -4, False),
+        "B3a_tax_only": (-92, -16, True),
+        "B1_vanilla_eom": (-30, -34, True),
+        "B3b_adaptive_rent_only": (14, 14, True),
+        "B2_static_high_rent": (12, -4, False),
+        "B3_tax_adaptive_rent": (12, -4, False),
     }
     for prefix, label, color, _, marker in GROUPS:
         runs = all_data[prefix]
@@ -173,20 +173,26 @@ def make_fig2(all_data):
         mean_calls = np.mean([r["calls"][-1] for r in runs])
         mean_bk = np.mean([r["bk"][-1] for r in runs])
         axes[1].scatter(mean_calls, ep5_c, color=color, marker=marker, s=110, edgecolor="black", zorder=5, label=label)
-        dx, dy = offsets[prefix]
-        axes[1].annotate(
-            f"{prefix.split('_')[0]} (bk={mean_bk:.1f})",
-            (mean_calls, ep5_c),
+        dx, dy, use_arrow = offsets[prefix]
+        ann_kwargs = dict(
             textcoords="offset points",
             xytext=(dx, dy),
             fontsize=8,
+            va="center",
+        )
+        if use_arrow:
+            ann_kwargs["arrowprops"] = dict(arrowstyle="-", color="#666666", lw=0.7, shrinkA=0, shrinkB=5)
+        axes[1].annotate(
+            f"{prefix.split('_')[0]} (bk={mean_bk:.1f})",
+            (mean_calls, ep5_c),
+            **ann_kwargs,
         )
 
     axes[1].set_title("(b) Early Convergence (Ep. 5 Cost) vs. Total API Calls")
     axes[1].set_xlabel("Total LLM API Calls (20 Episodes)")
-    axes[1].set_ylabel("Mean Best Cost at Episode 5 ($ ↓)")
-    axes[1].set_xlim(2100, 4300)
-    axes[1].set_ylim(630, 1085)
+    axes[1].set_ylabel("Mean Running-Best Cost at Episode 5 ($ ↓)")
+    axes[1].set_xlim(2150, 4480)
+    axes[1].set_ylim(630, 1110)
     axes[1].grid(alpha=0.25)
 
     fig.tight_layout()
