@@ -103,3 +103,6 @@ uv.lock
 
 # Claude Code project instructions — local only, not for release
 CLAUDE.md
+
+# Keep vector PDF figures for the paper
+!paper/figures/*.pdf

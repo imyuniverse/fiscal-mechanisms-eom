@@ -139,6 +139,11 @@ class EngineConfig:
     # TYCOON bids b = holland_alpha × wealth.
     holland_alpha: float = 0.1
     tycoon_wealth_threshold: float = 5.0
+    # Direction B: Anti-cycle transfer tax & stagnation-adaptive rent (default 0.0 = vanilla EoM)
+    cycle_tax_rate: float = 0.0
+    cycle_tax_window: int = 4
+    adaptive_rent_alpha: float = 0.0
+    adaptive_rent_max_mult: float = 4.0
 
 
 @dataclass
@@ -181,6 +186,14 @@ class HayekConfig:
         config.engine.holland_alpha = engine_raw.get("holland_alpha", config.engine.holland_alpha)
         config.engine.tycoon_wealth_threshold = engine_raw.get(
             "tycoon_wealth_threshold", config.engine.tycoon_wealth_threshold
+        )
+        config.engine.cycle_tax_rate = float(engine_raw.get("cycle_tax_rate", config.engine.cycle_tax_rate))
+        config.engine.cycle_tax_window = int(engine_raw.get("cycle_tax_window", config.engine.cycle_tax_window))
+        config.engine.adaptive_rent_alpha = float(
+            engine_raw.get("adaptive_rent_alpha", config.engine.adaptive_rent_alpha)
+        )
+        config.engine.adaptive_rent_max_mult = float(
+            engine_raw.get("adaptive_rent_max_mult", config.engine.adaptive_rent_max_mult)
         )
         reward = raw.get("reward", {})
         config.reward.reward_scheme = reward.get("reward_scheme", config.reward.reward_scheme)

@@ -312,19 +312,43 @@ def run(cfg: CloudcastRuntimeConfig) -> None:
                 })
         return out
 
+    prev_usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     try:
         for ep in range(cfg.run.num_episodes):
             logger.log(f"\n{'█' * 70}\n📋 Episode {ep + 1}/{cfg.run.num_episodes}\n{'─' * 70}")
             mas.run_one_episode(env)
             metrics = env.build_episode_metrics()
             metrics["population_snapshot"] = _snapshot_population()
+            mas_m = mas.last_episode_metrics or {}
+            for k in (
+                "bankruptcies",
+                "cycle_tax_burned",
+                "cycle_events",
+                "stagnation_streak",
+                "effective_rent",
+                "wealth_highest",
+                "wealth_average",
+                "wealth_lowest",
+                "step_count",
+            ):
+                if k in mas_m:
+                    metrics[k] = mas_m[k]
+            cur_usage = dict(getattr(llm_client, "usage_stats", prev_usage))
+            metrics["llm_usage_cumulative"] = cur_usage
+            metrics["llm_usage_episode"] = {
+                k: cur_usage.get(k, 0) - prev_usage.get(k, 0)
+                for k in ("calls", "prompt_tokens", "completion_tokens", "total_tokens")
+            }
+            prev_usage = cur_usage
             episode_metrics.append({"episode": ep, **metrics})
             score = metrics.get("terminal_score")
             cp_score = metrics.get("last_checkpoint_score")
             logger.log(
                 f"   → terminal_score={score}  checkpoint_score={cp_score}  "
                 f"success={metrics.get('task_completed')}  "
-                f"pop={len(metrics['population_snapshot'])}"
+                f"pop={len(metrics['population_snapshot'])}  "
+                f"calls={metrics['llm_usage_episode']['calls']}  "
+                f"cycle_tax={metrics.get('cycle_tax_burned', 0.0):.4f}"
             )
             _write_progress()
             # NOTE: we used to break out of the episode loop whenever

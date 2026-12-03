@@ -1,0 +1,32 @@
+{
+  "profile": "dirB_B2_static_high_rent",
+  "domain": "cloudcast",
+  "mode": "train",
+  "model": {
+    "api": "localhost",
+    "name": "deepseek-chat",
+    "api_base": "https://api.deepseek.com/v1",
+    "api_key": null,
+    "max_tokens": 4096,
+    "temperature": 0.7
+  },
+  "run": {
+    "num_episodes": 20,
+    "max_steps": 22,
+    "output": "outputs/dirB/B2_static_high_rent.json"
+  },
+  "mas": {
+    "engine": {
+      "rent": 0.08,
+      "cycle_tax_rate": 0.0,
+      "adaptive_rent_alpha": 0.0
+    },
+    "wakeup": {
+      "wakeup_parallel_enabled": true,
+      "wakeup_max_workers": 6,
+      "log_wakeup": false,
+      "wakeup_model": null
+    }
+  },
+  "adapter_config": "hayekmas/adapters/cloudcast/configs/train.json"
+}

@@ -69,10 +69,20 @@ class HayekMAS:
         # Mode flag (True = training, False = evaluation)
         self._training: Optional[bool] = None
 
+        # Direction B fiscal parameters (0.0 preserves vanilla EoM)
+        self.cycle_tax_rate: float = eng.cycle_tax_rate
+        self.cycle_tax_window: int = max(2, int(eng.cycle_tax_window))
+        self.adaptive_rent_alpha: float = eng.adaptive_rent_alpha
+        self.adaptive_rent_max_mult: float = max(1.0, float(eng.adaptive_rent_max_mult))
+
         # for statistics
         self.episode_count = 0
         self.total_rewards = 0.0
         self.bankruptcy_count = 0
+        self.stagnation_streak = 0
+        self._last_episode_cycle_tax_burned = 0.0
+        self._last_episode_cycle_events = 0
+        self._last_effective_rent = 0.0
         self.last_termination_reason: TerminationReason = TerminationReason.NONE
         self.last_episode_metrics: Dict[str, Any] = {}
 
@@ -508,6 +518,9 @@ class HayekMAS:
         If step_ckpt_save_path is set, writes step_N.json after each step.
         """
         prev_winner: Optional[BaseAgent] = None
+        recent_winner_ids: List[int] = []
+        self._last_episode_cycle_tax_burned = 0.0
+        self._last_episode_cycle_events = 0
         # Rolling window of recent winners for step-reward chain splitting.
         # When enabled (config.reward.step_reward_split_chain), an action
         # that returns positive env reward distributes the reward across the
@@ -671,17 +684,34 @@ class HayekMAS:
                 winner.lose_money(payment)
 
                 if prev_winner is not None:
-                    prev_winner.gain_money(payment)
+                    is_cycle = (
+                        self.cycle_tax_rate > 0.0
+                        and prev_winner.id != winner.id
+                        and winner.id in recent_winner_ids[-self.cycle_tax_window:]
+                    )
+                    tax = payment * self.cycle_tax_rate if is_cycle else 0.0
+                    net_transfer = payment - tax
+                    prev_winner.gain_money(net_transfer)
 
                     if prev_winner.id == winner.id:
                         self.logger.log(f"💰 Payment: {winner.name} acts again (no payment - same agent)", indent=2)
                         self.logger.log(f"   Balance: {winner.name}=${winner.wealth:.2f}", indent=2)
+                    elif is_cycle:
+                        self._last_episode_cycle_tax_burned += tax
+                        self._last_episode_cycle_events += 1
+                        self.logger.log(
+                            f"💰 Payment [CYCLE TAX -{tax:.4f}]: {winner.name} → {prev_winner.name} "
+                            f"(paid ${payment:.2f}, received ${net_transfer:.2f})",
+                            indent=2,
+                        )
+                        self.logger.log(f"   Balances: {winner.name}=${winner.wealth:.2f}, {prev_winner.name}=${prev_winner.wealth:.2f}", indent=2)
                     else:
                         self.logger.log(f"💰 Payment: {winner.name} → {prev_winner.name} (${payment:.2f})", indent=2)
                         self.logger.log(f"   Balances: {winner.name}=${winner.wealth:.2f}, {prev_winner.name}=${prev_winner.wealth:.2f}", indent=2)
                 else:
                     self.logger.log(f"💰 Payment: {winner.name} → [void] (${payment:.2f}) — first action, no recipient", indent=2)
                     self.logger.log(f"   Balance: {winner.name}=${winner.wealth:.2f}", indent=2)
+                recent_winner_ids.append(winner.id)
 
             # ─── ACTION ───
             self.logger.log(f"🎯 {winner.name} is acting...", indent=2)
@@ -879,12 +909,32 @@ class HayekMAS:
         # would force bankruptcy before they ever get to participate.
         # Rent resumes once Hayek H/P/E activates at session_idx >=
         # preheat_until_session.
-        rent = self.config.engine.rent
+        episode_net_reward = self.total_rewards - episode_rewards_before
+        if episode_net_reward > 0.0:
+            self.stagnation_streak = 0
+        else:
+            self.stagnation_streak += 1
+
+        base_rent = self.config.engine.rent
+        rent_mult = min(
+            self.adaptive_rent_max_mult,
+            1.0 + self.adaptive_rent_alpha * self.stagnation_streak,
+        ) if self.adaptive_rent_alpha > 0.0 else 1.0
+        rent = base_rent * rent_mult
+        self._last_effective_rent = rent
         rent_interval = self.config.engine.rent_interval
         in_preheat = getattr(env, "in_preheat", False)
         rent_due = rent > 0 and rent_interval > 0 and self.episode_count % rent_interval == 0
         if rent_due and not in_preheat:
-            self.logger.log(f"\n🏠 Charging rent ${rent:.4f} to all {len(self.population)} agents", indent=1)
+            if self.adaptive_rent_alpha > 0.0:
+                self.logger.log(
+                    f"\n🏠 Charging adaptive rent ${rent:.4f} "
+                    f"(base=${base_rent:.4f} × {rent_mult:.2f}, stagnation={self.stagnation_streak}) "
+                    f"to all {len(self.population)} agents",
+                    indent=1,
+                )
+            else:
+                self.logger.log(f"\n🏠 Charging rent ${rent:.4f} to all {len(self.population)} agents", indent=1)
             for agent in self.population.get_all():
                 agent.lose_money(rent)
             rent_bankrupt_agents = self.remove_bankrupt_agents()
@@ -1078,6 +1128,10 @@ class HayekMAS:
             "wealth_lowest": wealth_lowest,
             "wealth_variance": wealth_variance,
             "step_count": getattr(env, "step_count", None),
+            "cycle_tax_burned": self._last_episode_cycle_tax_burned,
+            "cycle_events": self._last_episode_cycle_events,
+            "stagnation_streak": self.stagnation_streak,
+            "effective_rent": self._last_effective_rent,
             **(reward_details or {}),
             **env_metrics,
             "agent_records": agent_records,

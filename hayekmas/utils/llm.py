@@ -538,6 +538,14 @@ class LocalhostClient(LLMClient):
         self.base_delay = base_delay
         self.timeout = timeout
         self._model_detected = bool(model)
+        import threading
+        self._usage_lock = threading.Lock()
+        self.usage_stats = {
+            "calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+        }
 
     @property
     def api_name(self) -> str:
@@ -627,6 +635,12 @@ class LocalhostClient(LLMClient):
                         continue
                 response.raise_for_status()
                 data = response.json()
+                usage = data.get("usage") or {}
+                with self._usage_lock:
+                    self.usage_stats["calls"] += 1
+                    self.usage_stats["prompt_tokens"] += int(usage.get("prompt_tokens") or 0)
+                    self.usage_stats["completion_tokens"] += int(usage.get("completion_tokens") or 0)
+                    self.usage_stats["total_tokens"] += int(usage.get("total_tokens") or 0)
                 choices = data.get("choices") or []
                 if not choices:
                     return ""
@@ -860,8 +874,8 @@ class DemoClient(LLMClient):
     Evaluates simple arithmetic expressions.
     """
     
-    def __init__(self, **kwargs):
-        super().__init__(model="demo", **kwargs)
+    def __init__(self, model: str = "demo", **kwargs):
+        super().__init__(model=model or "demo", **kwargs)
     
     @property
     def api_name(self) -> str:
