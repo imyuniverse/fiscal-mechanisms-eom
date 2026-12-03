@@ -38,4 +38,4 @@ bash scripts/run_dirB_ablation.sh 3 2
 | **B2: Static High Rent (4×)** | **679.4 ± 61.8** | 930.0 | **3/3** | 14.0 | 9.0 | 3,717 |
 | **B3a: Anti-Cycle Tax Only** | 904.5 ± 105.9 | 1031.1 | 2/3 | 12.3 | 2.0 | 3,499 |
 | **B3b: Adaptive Rent Only** | 754.9 ± 183.0 | 1035.0 | 2/3 | 12.3 | 3.3 | 3,775 |
-| **B3: Tax + Adaptive Rent (Ours)** | 761.8 ± 193.2 | **767.0** | 2/3 | 13.0 | 3.7 | 3,132 |
+| **B3: Tax + Adaptive Rent (Ours)** | 806.0 ± 167.9 | **813.4** | 2/3 | 12.0 | 1.0 | 3,110 |
