@@ -1,9 +1,18 @@
-\documentclass[11pt]{article}
+\documentclass[10pt]{article}
 
-\usepackage[margin=1in]{geometry}
+\usepackage[top=0.95in,bottom=0.95in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{mathpazo}
+\linespread{1.05}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
 \usepackage{graphicx}
+\usepackage[round,authoryear]{natbib}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont=bf]{caption}
 \usepackage{hyperref}
 \usepackage{microtype}
 \usepackage{xcolor}
@@ -11,242 +20,324 @@
 
 \hypersetup{
   colorlinks=true,
-  linkcolor=blue!60!black,
-  citecolor=blue!60!black,
-  urlcolor=blue!60!black
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
 }
 
-\newtheorem{proposition}{Proposition}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Fiscal Mechanisms in Evolving Language-Agent Economies}
+\fancyhead[R]{\small\itshape Preprint}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{13pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newtheorem{lemma}{Lemma}
 \newtheorem{remark}{Remark}
 
-\title{\textbf{Fiscal Mechanisms in Evolving Language-Agent Economies:\\
-Disentangling Fixed-Roster Persistence, Anti-Cycle Taxation, and Adaptive Rent}}
-
-\author{
-  Yuzhe Ma\\
-  The Chinese University of Hong Kong\\
-  \texttt{1155284567@link.cuhk.edu.hk}
-}
-
-\date{December 2026}
-
 \begin{document}
-\maketitle
+\thispagestyle{plain}
+
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[0.55em]
+  {\Large\bfseries Fiscal Mechanisms in Evolving Language-Agent Economies:\\[0.15em]
+  A CloudCast Pilot of Cycle Taxation and Adaptive Rent\par}
+  \vspace{0.35em}
+  \rule{\linewidth}{0.5pt}\\[1.0em]
+  {\normalsize\bfseries Yuzhe Ma}\\[0.2em]
+  {\small The Chinese University of Hong Kong}\\
+  {\small\texttt{1155284567@link.cuhk.edu.hk}}\\[0.5em]
+  {\small December 2026}
+\end{center}
+\vspace{0.6em}
 
 \begin{abstract}
-\emph{Economy of Minds} (EoM)~\cite{qi2026eom} demonstrates that decentralized auctions, bucket-brigade payments, and wealth-driven selection can self-orchestrate populations of language agents without a central controller. However, applying EoM to persistent iterative code optimization (CloudCast) under \texttt{deepseek-chat} exposes two practical failure modes: (i) low static rent fails to clear unproductive agents, causing population bloat and higher aggregate LLM call counts, and (ii) internal transfers among short-horizon cyclic coalitions cancel out in aggregate coalition wealth, weakening wealth-based selection. We first evaluate a bundled control (\texttt{B0}: persistent workspace with a fixed 6-agent roster and no evolution, rent, or births) and find that it reaches $\$786.9 \pm \$175.6$ mean running-best egress cost in $2{,}357$ LLM calls ($2/3$ breakthroughs, bimodal with \texttt{seed1} stalled at $\$1{,}035.0$), whereas vanilla EoM (\texttt{B1}) stalls under \texttt{deepseek-chat} at $\$1{,}029.9 \pm \$7.2$ ($0/3$ breakthroughs) while expanding to $13.0$ agents and $3{,}659$ calls. To tighten local selection without centralized control, we introduce two local fiscal mechanisms---domain-agnostic by design and evaluated here on CloudCast: an \emph{anti-cycle transfer tax} that burns a fraction $\tau_{\mathrm{cyc}}$ of bucket-brigade payments closing short-horizon agent loops, and \emph{stagnation-adaptive rent} that scales periodic rent during consecutive zero-progress episodes and resets upon improvement. We establish a one-episode conditional drift proposition showing that anti-cycle taxation restores strictly negative expected wealth drift for externally unproductive cyclic coalitions. Across a complete 18-run ($6 \times 3$, full $20$-episode) controlled pilot on CloudCast with \texttt{deepseek-chat}, adding fiscal pressure consistently overturns vanilla EoM's stall: static $4\times$ rent (\texttt{B2}) reaches $\$679.4 \pm \$61.8$ ($3/3$ breakthroughs) via heavy turnover ($9.0$ bankruptcies, $14.0 \pm 2.2$ agents), while combining anti-cycle taxation with adaptive rent (\texttt{B3}) obtains the lowest sample mean in this $6 \times 3$ pilot ($\mathbf{\$668.8 \pm \$61.7}$, $3/3$ breakthroughs; within noise of \texttt{B2} at $-\$10.6$, and Fisher exact $p = 0.10$ for $3/3$ vs.\ $0/3$), markedly faster early convergence ($\mathbf{\$674.0 \pm \$58.2}$ by Episode~5 vs.\ $\$930.0$--$\$1{,}035.0$ for all other groups; super-additive early, sub-additive on final cost), and a stable evolving population ($12.0 \pm 0.0$ agents, $0.0$ bankruptcies). Code and full experimental logs will be made publicly available upon repository release at \texttt{https://github.com/imyuniverse/fiscal-mechanisms-eom}.
+\noindent We study two fiscal rules for \emph{Economy of Minds} (EoM)~\citep{qi2026eom} on persistent CloudCast code optimization with \texttt{deepseek-chat}. A transfer tax burns part of the payment when auction control returns to a recent winner, and adaptive rent rises after episodes with nonpositive net reward. We give a one-episode coalition accounting identity and a conditional negative-drift bound. In a six-condition pilot with three complete 20-episode trials per condition, vanilla EoM reached a mean best episode-end egress cost of $\$1{,}029.9$ (sample SD $\$8.8$) and had no trials below $\$930$. A six-agent control with zero rent and periodic births disabled reached $\$786.9 \pm \$215.1$, with two breakthroughs and two role-preserving replacements in the third trial. Static $4\times$ rent reached $\$679.4 \pm \$75.7$ with nine bankruptcies per run on average. Tax plus adaptive rent reached $\$668.8 \pm \$75.6$ with zero bankruptcies and 12 final agents in each trial. Both fiscal conditions had three breakthroughs. The combined condition had the lowest Episode~5 mean, but two of its breakthroughs preceded the first evolutionary birth, and incomplete attempts give different early trajectories. These observations motivate tests of how fiscal rules affect selection under controlled inference budgets.
 \end{abstract}
 
 \section{Introduction}
-Market-based coordination has emerged as a compelling alternative to centralized orchestration for multi-agent Large Language Model (LLM) systems~\cite{hayek1945use,baum1999hayek,baum2000evolution,qi2026eom}. In \emph{Economy of Minds} (EoM)~\cite{qi2026eom}, role-specialized agents compete via fixed-bid auctions, exchange payments backward along action chains through Holland's bucket-brigade rule~\cite{holland1985bucket}, and evolve in prompt space via wealth-driven bankruptcy and mutation. Recent concurrent work has further expanded market-based agent orchestration along two orthogonal axes: \cite{gemp2026sequential} studies strategic bid learning (Mirror Descent, Thompson Sampling, PPO) and auction protocols (first-price, second-price, Credit-Conserving Vickrey) over \emph{static} heterogeneous agent pools with explicit inference costs, while \cite{xu2026mpt} extends EoM from prompt-space evolution to \emph{parameter-space} market-based post-training (MPT).
+EoM assigns work to role-specialized language agents through local auctions and backward bucket-brigade payments~\citep{hayek1945use,baum1999hayek,baum2000evolution,holland1985bucket,qi2026eom}. Agents accumulate wealth, which affects removal and prompt evolution at episode boundaries. Related market-based approaches study strategic bidding in static heterogeneous pools~\citep{gemp2026sequential} and learning in parameter space~\citep{xu2026mpt}. In a prompt-evolving population, changing the roster also changes how many agents can incur inference costs at each step. A second issue is the cancellation of internal transfers in aggregate coalition wealth, highlighted in the original EoM accounting analysis~\citep[Appendix~C.10]{qi2026eom}.
 
-In contrast to static-pool auction design~\cite{gemp2026sequential} and weight-level post-training~\cite{xu2026mpt}, prompt-evolving agent economies~\cite{qi2026eom} face a distinct systems-and-incentives challenge: \textbf{population dynamics directly influence inference overhead}. Because living agents evaluate wakeup predicates across steps, unproductive agents that avoid bankruptcy contribute additional wakeup calls and dilute auction control. Furthermore, EoM's own theoretical analysis (Appendix~C.5, Lemma~3 of~\cite{qi2026eom}) notes that internal bucket-brigade transfers among colluding or mutually handoff-looping agents cancel out in coalition wealth, leaving wealth-based selection unable to erode self-sustaining unproductive loops unless external wealth drift is strictly negative.
+We examine these issues on the CloudCast broadcast-routing benchmark from ADRS~\citep{cheng2025adrs}. We add a six-agent control with periodic births disabled, a short-window transfer tax, and a reward-adaptive rent schedule. Every condition shares a persistent workspace. The control therefore compares a bundle of roster and fiscal choices under persistence. The six conditions also include vanilla EoM and a higher static rent. We use a single \texttt{deepseek-chat} configuration and report both calls and tokens. The original EoM CloudCast study used GPT-5-mini, 30 EoM episodes and 300 OpenEvolve iterations, reporting a mean EoM cost of $\$673$, a best cost of $\$657$, and an OpenEvolve cost of $\$930$~\citep{qi2026eom,sharma2025openevolve}. Those results provide cross-paper context.
 
-In this work, we conduct a controlled empirical and theoretical investigation of fiscal selection mechanisms in EoM on the CloudCast distributed-system code-optimization benchmark~\cite{cheng2025adrs} using \texttt{deepseek-chat}. Our contributions are threefold:
-\begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Evaluating a Fixed-Roster, No-Evolution Control under Shared Workspace Persistence.} Prior CloudCast evaluations in~\cite{qi2026eom} compared persistent-workspace EoM against an episodic-reset \texttt{best-of-30} baseline.\footnote{For cross-paper background only (different backbone \texttt{openai/gpt-5-mini}, 30 episodes, non-controlled comparison), \cite{qi2026eom} reports Seed Dijkstra $\$1{,}035$, episodic \texttt{best-of-30} no-evolution $\$999$, OpenEvolve (300 iterations) $\$930$, EoM mean $\$673$ ($n=3$), and EoM best $\$657$ (Episode~27). All controlled comparisons in this paper are conducted strictly within \texttt{deepseek-chat} over 20 episodes.} Because all six conditions in our study share \texttt{preserve\_workspace\_across\_episodes} $= \mathrm{True}$, workspace persistence itself is held constant rather than varied; our \texttt{B0} control isolates the bundled condition of \emph{persistent workspace + fixed 6-agent roster without evolution, rent, or births}. \texttt{B0} reaches $\$786.9 \pm \$175.6$ ($2/3$ breakthroughs, bimodal with \texttt{seed1} never beating $\$1{,}035.0$) in $2{,}357$ calls, whereas vanilla EoM (\texttt{B1}) stalls under \texttt{deepseek-chat} at $\$1{,}029.9 \pm \$7.2$ ($0/3$ breakthroughs, $3{,}659$ calls).
-  \item \textbf{Decentralized Anti-Cycle Taxation and Stagnation-Adaptive Rent.} We introduce two lightweight fiscal rules---domain-agnostic by design, evaluated here on CloudCast---requiring no central evaluator: an anti-cycle transfer tax ($\tau_{\mathrm{cyc}}$) levied on short-horizon auction cycles, and stagnation-adaptive rent ($\rho_e$) that ramps up only during consecutive non-improving episodes. We prove a conditional drift proposition (Proposition~\ref{prop:cycle_tax}) showing that $\tau_{\mathrm{cyc}} > 0$ breaks internal transfer cancellation and induces strictly negative expected wealth drift for externally unproductive cyclic coalitions.
-  \item \textbf{Complete $6 \times 3$ Controlled Pilot Distinguishing Early Speed from Final Mean.} Across 18 full $20$-episode CloudCast runs with \texttt{deepseek-chat} (tracking per-episode API calls, token totals, bankruptcies, births, and cycle-tax events), we compare \texttt{B3a} (tax-only), \texttt{B3b} (adaptive-rent-only), and \texttt{B3} (combined) against \texttt{B0}, \texttt{B1}, and static $4\times$ rent (\texttt{B2}). \texttt{B3} achieves the lowest sample mean in this $6 \times 3$ pilot ($\mathbf{\$668.8 \pm \$61.7}$, $3/3$ breakthroughs), comparable to prior GPT-5-mini EoM ($\$673$) under a different backbone and horizon, though its $\$10.6$ margin over \texttt{B2} ($\$679.4 \pm \$61.8$) lies well within sampling noise. Crucially, the combined effect is \emph{super-additive in early convergence} (Episode~5 mean $\mathbf{\$674.0 \pm \$58.2}$ vs.\ additive expectation $\$1{,}036.2$) and \emph{sub-additive in final cost} ($\$668.8$ vs.\ additive expectation $\$629.5$), showing that the combined advantage lies in early speed and stability ($0.0$ bankruptcies, $12.0 \pm 0.0$ agents) rather than final mean cost.
-\end{enumerate}
-
-\section{Background and Failure Modes of Vanilla EoM}
+\section{Auction and Population Dynamics}
 \label{sec:background}
 
-\paragraph{EoM Dynamics.}
-In EoM~\cite{qi2026eom}, a population $\mathcal{P}_e$ of prompted agents operates in an environment $\mathcal{E} = (\mathcal{S}, \mathcal{A}, P, r, \gamma, \mu_0)$. Each agent $a = (\phi_a, \pi_a, b_a, W_a)$ has a wakeup predicate $\phi_a(o_t) \in \{0,1\}$, an action policy $\pi_a(\cdot \mid o_t)$, a frozen bid $b_a \ge 0$ set once upon first eligibility via the novice rule $b_{a'} = \max_{a \in C_t} b_a + \varepsilon_{a'}$, and wealth $W_a \in \mathbb{R}$. At step $t$, eligible agents $E_t = \{a \in \mathcal{P}_e : \phi_a(o_t) = 1\}$ compete; the highest bidder $a_t^\star \in \arg\max_{a \in E_t} b_a$ acts and transfers its bid to the prior winner $a_{t-1}^\star$:
+\paragraph{Auction and step rewards.}
+At step $t$ the engine selects a winner $a_t^\star$ from the highest bidders among eligible agents, breaking ties at random. Eligibility normally follows wakeup predicates. The final two step slots bypass wakeup and restrict the auction to agents tagged \texttt{terminal}. In \texttt{fixed\_with\_eps}, a novice's first eligibility sets its bid to the largest bid among eligible veterans plus $\varepsilon=0.005$, using $0.05$ as the base when no eligible veteran is present. The bid then stays fixed. Write $b_t=b_{a_t^\star}$ and let $p_t$ be the previous winner, with $p_1=\varnothing$. For any live agent $a$, untaxed stepwise accounting is
 \begin{equation}
-  W_{a_t^\star} \leftarrow W_{a_t^\star} - b_{a_t^\star} + r_t, \qquad
-  W_{a_{t-1}^\star} \leftarrow W_{a_{t-1}^\star} + b_{a_t^\star}.
+  \Delta W_a(t)
+  = \mathbf{1}\{a=a_t^\star\}(r_t-b_t)
+  + \mathbf{1}\{a=p_t\}b_t ,
   \label{eq:bucket_brigade}
 \end{equation}
-Between episodes, every living agent pays periodic rent $\rho \ge 0$, insolvent agents ($W_a \le 0$) are removed, and new agents are spawned via exploitation (\texttt{good\_birth}, mutating the richest agent), exploration (\texttt{bad\_birth}, repairing a bankrupt or poorest agent), or role-preservation \texttt{force-spawning} when a required founder role becomes vacant.
+where $r_t$ is the step reward credited to the winner. The first winner pays its bid to the void, and consecutive wins by the same agent produce a zero net transfer. The distinct episode-end path reward is described below.
 
-\paragraph{Failure Mode 1: Low-Rent Population Bloat and Call Overhead.}
-In EoM's step loop, living agents evaluate wakeup predicates alongside action and birth/mutation calls; although our instrumented client aggregates wakeup, action, and birth calls into a single cumulative counter (so we do not measure the wakeup share separately), expanding $|\mathcal{P}_e|$ increases total per-episode API calls. In CloudCast's default configuration ($W_0 = 0.70$, $\rho = 0.02$, \texttt{birth\_interval} $= 3$), an unproductive agent requires up to $35$ episodes of rent alone to bankrupt. Periodic births therefore steadily expand $|\mathcal{P}_e|$ from $6$ toward $13$--$16$ agents while rarely triggering \texttt{bad\_birth} failure repairs.
+\paragraph{Population updates.}
+During an auction, current wealth does not enter the CloudCast wakeup and action prompts, bid initialization, or eligibility. After step and path rewards, the engine checks for strictly negative wealth ($W_a<0$), removes bankrupt agents and immediately repairs any missing founder roles. A removal at this stage restores wealth and capability for surviving old agents and rolls back aggregate rewards, while retaining their bids and statuses and the persistent workspace. The CloudCast protocol allows one auction attempt per episode. Rent is then applied to the current roster, followed by a second insolvency check and role restoration. For each removal the engine draws a type of additional birth with probabilities $p_a$ (mutation from the current richest agent), $p_b$ (repair from the removed agent), and $1-p_a-p_b$ (no birth). It then attempts scheduled births and, if needed, fills the minimum population. The shared CloudCast defaults are one scheduled birth every three episodes, a $0.6$ probability of mutation from the richest agent and a $0.4$ probability of repair from the poorest, subject to the population cap and successful agent creation. Forced role repairs are included in the \texttt{bad\_birth} count.
 
-\paragraph{Failure Mode 2: Coalition Transfer Cancellation.}
-Let $\mathcal{A}_t \subseteq \mathcal{P}_e$ denote the set of living agents at step $t$. For any subset $S \subseteq \mathcal{P}_e$, define aggregate coalition wealth $W_S(t) := \sum_{a \in S \cap \mathcal{A}_t} W_a(t)$. Under~\eqref{eq:bucket_brigade}, every internal handoff where both $a_t^\star \in S$ and $a_{t-1}^\star \in S$ deducts $b_{a_t^\star}$ from $a_t^\star$ and credits $b_{a_t^\star}$ to $a_{t-1}^\star$, contributing zero net change to $W_S$. In practice, even non-adversarial LLM agents frequently form short-horizon handoff cycles (e.g., \texttt{Implementer} $\to$ \texttt{Evaluator} $\to$ \texttt{Implementer}), preserving wealth inside the loop and weakening wealth-based differentiation.
+\paragraph{Motivation.}
+Low rent makes it possible for scheduled births to accumulate. For example, a founder with $0.70$ wealth loses only $0.40$ after 20 charges of $0.02$ in the absence of other flows. A larger population can increase wakeup opportunities per step, while actual call counts also depend on episode length, wakeup eligibility, and births. Separately, if both the winner and the predecessor belong to a coalition, the internal bid in~\eqref{eq:bucket_brigade} cancels in aggregate coalition wealth. This makes the external cash flows, rewards and rent relevant to selection at the coalition level.
 
-\section{Decentralized Fiscal Mechanisms and Theory}
+\section{Fiscal Rules and Coalition Accounting}
 \label{sec:method}
 
-To tighten economic selection without introducing a central orchestrator or learned value network, we augment EoM's local clearing rules with two fiscal mechanisms.
-
-\paragraph{1. Anti-Cycle Transfer Tax.}
-Maintain the rolling window $H_{t,w} = (a_{t-w}^\star, \dots, a_{t-1}^\star)$ of the last $w$ auction winners within the current episode (default $w = 4$). Whenever the current winner $a_t^\star$ differs from its immediate predecessor $a_{t-1}^\star$ and already appears in $H_{t,w}$, we flag a short-horizon cycle indicator $I_t^{\mathrm{cyc}} := \mathbf{1}\{a_t^\star \neq a_{t-1}^\star \land a_t^\star \in H_{t,w}\}$ and levy a friction tax $\tau_{\mathrm{cyc}} \in [0, 1)$ on the transfer:
+\paragraph{1. Anti-cycle transfer tax.}
+At each step let $H_{t,w}=(a_{\max(1,t-w)}^\star,\ldots,a_{t-1}^\star)$ be the preceding $w$ winners, truncated at the start of the attempt. The history records agent identities and includes repeated wins. The tax uses
+$I_t^{\mathrm{cyc}}=\mathbf{1}\{p_t\ne\varnothing,\ a_t^\star\ne p_t,\ a_t^\star\in H_{t,w}\}$.
+For a tax rate $\tau_{\mathrm{cyc}}\in[0,1)$, the step accounting becomes
 \begin{equation}
-  W_{a_t^\star} \leftarrow W_{a_t^\star} - b_{a_t^\star} + r_t, \qquad
-  W_{a_{t-1}^\star} \leftarrow W_{a_{t-1}^\star} + (1 - \tau_{\mathrm{cyc}}\, I_t^{\mathrm{cyc}})\, b_{a_t^\star}.
+  \Delta W_a(t)
+  = \mathbf{1}\{a=a_t^\star\}(r_t-b_t)
+  + \mathbf{1}\{a=p_t\}(1-\tau_{\mathrm{cyc}}I_t^{\mathrm{cyc}})b_t .
   \label{eq:cycle_tax}
 \end{equation}
-The taxed amount $\tau_{\mathrm{cyc}} I_t^{\mathrm{cyc}} b_{a_t^\star}$ is burned to the house (void). Acyclic progress ($I_t^{\mathrm{cyc}} = 0$) incurs zero tax, preserving exact bucket-brigade credit assignment along acyclic chains. Note that $I_t^{\mathrm{cyc}}$ is purely syntactic: it taxes \emph{any} short-horizon return to a recently active agent, including legitimate review/verification loops (e.g., \texttt{Implementer} $\to$ \texttt{Evaluator} $\to$ \texttt{Implementer}), not exclusively adversarial collusion.
+The amount $\tau_{\mathrm{cyc}}I_t^{\mathrm{cyc}}b_t$ is burned. The tax is computed from the auction history, including returns during useful edit--test--edit sequences. The implementation clears history and tax counters at the start of each attempt, records events only when the rate is positive, and applies the rule during training. We use $w=4$ in the taxed conditions.
 
-\paragraph{2. Stagnation-Adaptive Rent.}
-In CloudCast, let $R_e := \sum_{t \in \mathcal{T}_e} r_t$ denote the net environmental reward accumulated during episode $e$ (where $\mathcal{T}_e$ is the step index set of episode $e$; positive episode reward reflects a valid improvement over the prior workspace state). Track the local stagnation streak $k_e = 0$ if $R_e > 0$ else $k_{e-1} + 1$ (with $k_0 = 0$). At the end of episode $e$, every living agent pays effective rent
+\paragraph{2. Stagnation-adaptive rent.}
+Let $R_e$ be the change in cumulative credited reward from episode start to immediately before rent. It includes step and path rewards and reflects any reward rollback. With $k_0=0$, set $k_e=0$ when $R_e>0$ and $k_e=k_{e-1}+1$ otherwise. The posted rent is
 \begin{equation}
-  \rho_e = \rho_0 \cdot \min\!\big(m_{\max},\; 1 + \alpha_{\mathrm{stag}}\, k_e\big),
+  \rho_e = \rho_0 \min\!\big(m_{\max},\,1+\alpha_{\mathrm{stag}}k_e\big),
   \label{eq:adaptive_rent}
 \end{equation}
-where $\rho_0 \ge 0$ is base rent, $\alpha_{\mathrm{stag}} \ge 0$ is the stagnation ramp rate, and $m_{\max} \ge 1$ caps maximum rent pressure. Productive episodes ($R_e > 0$) immediately reset $k_e = 0$ ($\rho_e = \rho_0$), avoiding the early-exploration penalty of static high rent while intensifying pressure during prolonged plateaus.
+where $\rho_0\ge0$, $\alpha_{\mathrm{stag}}\ge0$, and $m_{\max}\ge1$. The engine charges each then-living agent on a scheduled rent episode if the amount is positive and the environment is outside preheat. All conditions use an interval of one episode. This is a reward-triggered rule: in CloudCast an already achieved positive terminal score can pay path reward again and reset the streak. We distinguish reward stagnation from a plateau in best egress cost.
 
-\begin{proposition}[Negative Expected Wealth Drift of Externally Unproductive Cyclic Coalitions]
-\label{prop:cycle_tax}
-Let $T \subseteq \mathcal{P}_e$ be any nonempty coalition of living agents present at the start of episode $e$ (so $T \subseteq \mathcal{A}_{e^-}$), operating under the taxed transfer rule~\eqref{eq:cycle_tax} with tax rate $\tau_{\mathrm{cyc}} \in (0, 1)$, window $w \ge 2$, and end-of-episode rent $\rho_e \ge 0$. Let $\mathcal{F}_{e^-}$ denote the $\sigma$-algebra of all history prior to episode $e$, $p_t := a_{t-1}^\star$ the previous step's winner, and $A_t := \mathcal{A}_t$ the living population at step $t$. Over episode $e$ (with step index set $\mathcal{T}_e$), the aggregate coalition wealth change $\Delta W_T(e) := W_T(e^+) - W_T(e^-)$ decomposes identically as
+\begin{lemma}[One-episode coalition accounting and conditional drift]
+\label{lem:cycle_tax}
+Let $\mathcal F_{e^-}$ be the history through the start of episode $e$ and let $T$ be a nonempty $\mathcal F_{e^-}$-measurable subset of the starting population. Consider an episode law under which the roster is fixed, with no wealth rollback, through $e^+$, the boundary immediately after rent and before post-rent removals. Write $W_T(u)=\sum_{a\in T}W_a(u)$ at these boundaries, and let $\widetilde{\rho}_e\ge0$ be the actual uniform charge per member, zero on a skipped rent episode. For integrable accounting terms under~\eqref{eq:cycle_tax},
 \begin{equation}
-  \Delta W_T(e) = \Delta W_T^{\mathrm{ext}}(e)
-  - \sum_{t \in \mathcal{T}_e} \mathbf{1}\{a_t^\star \in T,\, p_t \in T\}\, \tau_{\mathrm{cyc}}\, I_t^{\mathrm{cyc}}\, b_{a_t^\star}
-  - |T \cap A_{e^+}|\, \rho_e,
+  \Delta W_T(e)=W_T(e^+)-W_T(e^-)
+  =\Delta W_T^{\mathrm{ext}}(e)-X_T(e)-|T|\widetilde{\rho}_e ,
   \label{eq:coalition_drift}
 \end{equation}
-where $\Delta W_T^{\mathrm{ext}}(e)$ denotes net external environmental rewards received by $T$ plus net boundary auction transfers entering $T$ from $\mathcal{P}_e \setminus T$ minus those leaving $T$. Suppose that given $\mathcal{F}_{e^-}$: (i) $\mathbb{E}[\Delta W_T^{\mathrm{ext}}(e) \mid \mathcal{F}_{e^-}] \le 0$, and (ii) with conditional probability at least $q > 0$, $T$ executes at least one internal $w$-step cycle ($a_t^\star \in T$, $p_t \in T$, $I_t^{\mathrm{cyc}} = 1$) with bid $b_{a_t^\star} \ge b_{\min} > 0$. Then even with zero rent ($\rho_e = 0$), coalition $T$ has strictly negative conditional wealth drift:
+where $X_T(e)=\sum_t \mathbf{1}\{a_t^\star\in T,\ p_t\in T\}\tau_{\mathrm{cyc}}I_t^{\mathrm{cyc}}b_t$ is the internal tax. The external term $\Delta W_T^{\mathrm{ext}}(e)$ sums step and path rewards received by $T$, adds after-tax transfers into $T$, and subtracts full bids paid by $T$ to nonmembers or to the void when $p_t=\varnothing$.
+
+Suppose $\tau_{\mathrm{cyc}}>0$, $\mathbb E[\Delta W_T^{\mathrm{ext}}(e)\mid\mathcal F_{e^-}]\le0$, and conditionally with probability at least $q>0$ there is an internally taxed handoff with bid $b_t\ge b_{\min}>0$. Then
 \begin{equation}
-  \mathbb{E}\big[\Delta W_T(e) \mid \mathcal{F}_{e^-}\big] \le -q\, \tau_{\mathrm{cyc}}\, b_{\min} - \mathbb{E}\big[|T \cap A_{e^+}|\,\rho_e \mid \mathcal{F}_{e^-}\big] \le -q\, \tau_{\mathrm{cyc}}\, b_{\min} =: -\eta_T < 0.
-  \label{eq:drift_bound}
+ \mathbb E[\Delta W_T(e)\mid\mathcal F_{e^-}]
+ \le -q\tau_{\mathrm{cyc}}b_{\min}
+     -|T|\mathbb E[\widetilde{\rho}_e\mid\mathcal F_{e^-}]
+ \le -q\tau_{\mathrm{cyc}}b_{\min}<0 .
+ \label{eq:drift_bound}
 \end{equation}
-\end{proposition}
+\end{lemma}
 
 \begin{proof}
-Summing~\eqref{eq:cycle_tax} over all $a \in T$ at each step $t \in \mathcal{T}_e$ cancels every untaxed internal transfer $b_{a_t^\star}$ between $a_t^\star \in T$ and $p_t \in T$, leaving $-\tau_{\mathrm{cyc}} I_t^{\mathrm{cyc}} b_{a_t^\star}$ whenever $a_t^\star \in T$, $p_t \in T$, and $I_t^{\mathrm{cyc}} = 1$. Summing over $t \in \mathcal{T}_e$ and subtracting end-of-episode rent $|T \cap A_{e^+}|\rho_e$ yields~\eqref{eq:coalition_drift}. Because every term in the tax sum is non-negative and the event of at least one internal cycle with bid $\ge b_{\min}$ has conditional probability at least $q$, taking conditional expectations given $\mathcal{F}_{e^-}$ and applying assumption~(i) yields~\eqref{eq:drift_bound}.
+Sum~\eqref{eq:cycle_tax} over members and steps. Each transfer within $T$ contributes just the negative of its tax, each boundary handoff contributes its signed external cash flow, and an initial bid paid by $T$ is an outflow to the void. Adding path rewards and deducting actual rent yields~\eqref{eq:coalition_drift}. The nonnegative $X_T(e)$ is at least $\tau_{\mathrm{cyc}}b_{\min}$ on the stated event. Taking conditional expectations and applying the assumed external drift bound yields~\eqref{eq:drift_bound}.
 \end{proof}
 
-\begin{remark}[Scope and Link to Empirical Population Dynamics]
-In~\cite{qi2026eom} (Lemma~3), a coalition with $\mathbb{E}[\Delta W_T^{\mathrm{ext}}] = 0$ and $\rho_e = 0$ has zero expected drift because internal transfers sum to zero. Proposition~\ref{prop:cycle_tax} establishes strictly negative one-episode drift without claiming finite-time almost sure extinction (which would require additional uniform martingale/renewal assumptions that can fail after a single member goes bankrupt and $q$ drops to $0$). Moreover, because periodic births replenish the population, negative drift on a specific unproductive coalition $T$ predicts relative wealth erosion and re-ranking of that lineage rather than shrinking total population. Indeed, our empirical experiments do not test whether coalitions bankrupt faster: in \texttt{B3}, total bankruptcies are $0.0$ over 20 episodes, indicating that the mechanism operates in this horizon via \emph{wealth re-ranking and birth steering} rather than literal bankruptcy pruning.
+\begin{remark}[Scope]
+The original EoM coalition decomposition includes the initial void payment and has cancellation of all internal transfers~\citep[Appendix~C.10]{qi2026eom}. The tax adds a debit on flagged internal handoffs. The one-episode bound is conditional on external drift and a positive probability of such a handoff. Episodes with pre-rent removal or wealth rollback require additional accounting. Claims about eventual removal would also require conditions on the surviving coalitions over repeated episodes.
 \end{remark}
 
-\section{Experiments}
+\section{Experimental Protocol}
 \label{sec:experiments}
 
-\paragraph{Benchmark, Evaluation Metric, and Protocol Deviations.}
-We evaluate on the CloudCast multi-cloud broadcast routing benchmark from ADRS~\cite{cheng2025adrs}, using the official \texttt{zhentingqi/EoM} codebase and deterministic offline verifier (5 inter-/intra-cloud scenarios; seed Dijkstra cost $\$1{,}035$, episode score $s_e = \max(s_e^{\mathrm{term}}, s_e^{\mathrm{ckpt}}) \in [0, 1]$ with cost $= 1035 \cdot (1 - s_e)$). We define \textbf{Final Cost} as the \emph{running-best} cost achieved by Episode~20 ($1035 \cdot (1 - \max_{e \le 20} s_e)$) and also report raw Episode-20 last-episode costs in Appendix Table~\ref{tab:per_seed}. All 18 runs were executed on December~2--3, 2026 via our OpenAI-compatible \texttt{LocalhostClient} pointed at \texttt{https://api.deepseek.com/v1} (logged model string: \texttt{deepseek-chat}). Compared to the official \texttt{global\_configs/train\_cloudcast.json} and adapter config in~\cite{qi2026eom}, our protocol introduces five explicit deviations:
-\begin{enumerate}[leftmargin=*,itemsep=1pt]
-  \item \textbf{Backbone model:} \texttt{deepseek-chat} via \texttt{localhost} API (official: \texttt{openai/gpt-5-mini} via \texttt{litellm});
-  \item \textbf{Wakeup model:} \texttt{wakeup\_model = null}, using \texttt{deepseek-chat} for both actions and wakeup checks (official: separate \texttt{openai/gpt-5-nano}, \texttt{max\_tokens} $= 4096$);
-  \item \textbf{Generation limits and temperature:} \texttt{max\_tokens} $= 4096$, \texttt{temperature} $= 0.7$ (official: \texttt{max\_tokens} $= 32768$, \texttt{temperature} $= 1.0$);
-  \item \textbf{Horizon:} \texttt{num\_episodes} $= 20$ (official: $30$; both use \texttt{max\_steps} $= 22$ and \texttt{wakeup\_max\_workers} $= 6$);
-  \item \textbf{Seed indexing and reruns:} ``Seeds 1--3'' set \texttt{PYTHONHASHSEED} $\in \{1, 2, 3\}$ and draw fresh stochastic completions at \texttt{temperature} $= 0.7$; they index independent stochastic trials rather than deterministically reproducible trajectories. For full transparency, \texttt{B3\_seed2} and \texttt{B3\_seed3} correspond to the third attempt after two earlier runs terminated early due to DeepSeek API balance exhaustion (HTTP~402).
-\end{enumerate}
-We instrument \texttt{LocalhostClient} with thread-safe counters to record cumulative LLM API calls and total tokens (aggregating wakeup, action, and birth/mutation calls) alongside per-episode fiscal metrics. Total API spend across all 18 runs was approximately CNY~140.
+\paragraph{Scoring and analysis endpoint.}
+CloudCast evaluates candidate broadcast programs on five inter- and intra-cloud scenarios. For a clean verification with egress cost $c$, the normalized score is $\min(1,\,1-c/1035)$, where $\$1{,}035$ is the Dijkstra seed cost. Regressions beyond the seed yield negative scores. The step reward for mid-episode evaluation is a checkpoint-score delta scaled by $2.0$. Negative deltas receive a $1.2$ multiplier, and a broken verification substitutes $-0.3$ for the unscaled delta. Terminal action bonus is zero. The episode-end path reward totals four times the signed terminal score, divided equally among unique participating action authors when that set is nonempty.
 
-\paragraph{Six Controlled Configurations ($n = 3$ trials each, 18 complete runs).}
-All six groups share identical persistent workspace settings (\texttt{preserve\_workspace\_across\_episodes} $= \mathrm{True}$) and the 6 founder roles (\texttt{Planner}, \texttt{Reader}, \texttt{Implementer}, \texttt{Builder}, \texttt{Evaluator}, \texttt{Finalizer}):
-\begin{itemize}[leftmargin=*,itemsep=1pt]
-  \item \textbf{B0 (Fixed Roster, No Evolution):} \texttt{birth\_interval} $= 0$, $\rho_0 = 0$, $p_a = p_b = 0$. Isolates the bundled condition of persistent workspace + fixed 6-agent roster without evolution, rent, or births.
-  \item \textbf{B1 (Vanilla EoM):} Official CloudCast fiscal parameters ($\rho_0 = 0.02$, $\tau_{\mathrm{cyc}} = 0$, $\alpha_{\mathrm{stag}} = 0$).
-  \item \textbf{B2 (Static High Rent, $4\times$):} Fixed $\rho_0 = 0.08$, $\tau_{\mathrm{cyc}} = 0$, $\alpha_{\mathrm{stag}} = 0$.
-  \item \textbf{B3a (Anti-Cycle Tax Only):} $\rho_0 = 0.02$, $\tau_{\mathrm{cyc}} = 0.25$, $w = 4$, $\alpha_{\mathrm{stag}} = 0$.
-  \item \textbf{B3b (Adaptive Rent Only):} $\rho_0 = 0.02$, $\tau_{\mathrm{cyc}} = 0$, $\alpha_{\mathrm{stag}} = 0.5$, $m_{\max} = 4.0$.
-  \item \textbf{B3 (Tax + Adaptive Rent, Ours):} $\rho_0 = 0.02$, $\tau_{\mathrm{cyc}} = 0.25$, $w = 4$, $\alpha_{\mathrm{stag}} = 0.5$, $m_{\max} = 4.0$.
+Our primary trajectory is the best \emph{episode-end} cost through round $e$, including the seed baseline, $C^{\mathrm{end}}_e=1035(1-\max(0,s_1^{\mathrm{end}},\ldots,s_e^{\mathrm{end}}))$. The adapter verifies the final workspace even when the agent did not submit a final answer, provided at least one step executed. The terminal verification also overwrites the last-checkpoint field, so we use the terminal score directly. Final Cost refers to $C^{\mathrm{end}}_{20}$, and breakthrough is the first observed $C^{\mathrm{end}}_e<\$930$. We report the raw Ep.~20 cost and a sensitivity analysis using the best score across all clean verifier calls in Appendix~\ref{app:sensitivity}.
+
+\paragraph{Backbone, attempts, and telemetry.}
+The December~2--3, 2026 trials used the OpenAI-compatible DeepSeek endpoint and the logged model string \texttt{deepseek-chat} for actions and wakeup, with a 4,096-token generation limit and temperature $0.7$. The upstream configuration uses GPT-5-mini for actions, GPT-5-nano for wakeup, temperature $1.0$, and a 32,768-token action limit. We used a 20-episode horizon in place of 30, with 22 steps per episode and up to six wakeup workers. The labels \texttt{seed1}--\texttt{seed3} correspond to \texttt{PYTHONHASHSEED} values. Python auction and birth draws and server-side sampling remained unseeded.
+
+The primary tables include every preserved attempt with a finalized 20-episode record, one for each configuration and trial label. Six additional attempts were interrupted. The two discarded attempts for \texttt{B3 seed2} completed 19 and 15 episodes, and those for \texttt{B3 seed3} completed 17 and 19, respectively, with HTTP~402 errors in their logs. Their third attempts restarted at episode~1 and completed after transient 402 retries in that episode. One earlier attempt each for \texttt{B0 seed1} and \texttt{B1 seed1} completed 0 and 1 episodes. Appendix~\ref{app:sensitivity} reports the observed prefixes. The client counts successfully decoded API responses and reported prompt plus completion tokens across wakeup, action, and birth calls. Failed HTTP attempts and cache-specific billing are outside these counters. Reported provider recharges for the campaign totaled approximately CNY~140. This recharge figure does not provide per-condition billed amounts.
+
+\paragraph{Six configurations.}
+All runs start from six founder roles (Planner, Reader, Implementer, Builder, Evaluator, Finalizer) and preserve the workspace across episodes. Bounds on population are 6 and 20. Except in \texttt{B0}, birth probabilities are $p_a=p_b=0.4$ and the scheduled-birth policy is shared.
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{B0 (Six-agent control).} Zero rent and no scheduled or probabilistic births. Bankruptcy, forced role repair, and minimum-population replenishment remain enabled.
+  \item \textbf{B1 (Vanilla EoM).} Fixed rent $0.02$, without tax.
+  \item \textbf{B2 (Static high rent).} Fixed rent $0.08$, without tax.
+  \item \textbf{B3a (Tax only).} Fixed rent $0.02$ and tax $\tau_{\mathrm{cyc}}=0.25$ with $w=4$.
+  \item \textbf{B3b (Adaptive rent only).} $\rho_0=0.02$, $\alpha_{\mathrm{stag}}=0.5$, $m_{\max}=4$, without tax.
+  \item \textbf{B3 (Tax plus adaptive rent).} Combines the B3a tax and B3b rent policies.
 \end{itemize}
 
-\begin{table}[t]
+\begin{table}[!htb]
 \centering
-\caption{Complete $6 \times 3$ ablation on CloudCast (\texttt{deepseek-chat}, full $20$ episodes for all 18 runs). All reported $\pm$ spreads are population standard deviations (\texttt{np.std}, $\mathrm{ddof}=0$) across $n=3$ trials. Final Cost is running-best cost by Episode~20. Breakthroughs count trials reaching cost $< \$930$ (threshold adopted from~\cite{qi2026eom,sharma2025openevolve}; Fisher exact two-sided $p = 0.10$ for $3/3$ vs.\ $0/3$).}
+\caption{CloudCast pilot, three complete 20-episode trials per configuration. Final and Ep.~5 costs are best episode-end costs through those horizons. The $\pm$ values are sample standard deviations ($n-1$ denominator). Brk.\ counts trials below $\$930$. The two-sided Fisher exact test for $3/3$ versus $0/3$ gives $p=0.10$.}
 \label{tab:main_results}
-\resizebox{\textwidth}{!}{%
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
 \begin{tabular}{lccccccc}
 \toprule
-\textbf{Configuration ($n=3$)} & \textbf{Final Cost (\$ $\downarrow$)} & \textbf{Ep.~5 Cost (\$ $\downarrow$)} & \textbf{Breakthrough} & \textbf{Final Pop.} & \textbf{Bankruptcies} & \textbf{LLM Calls} & \textbf{Cycle Tax (\$)} \\
+\textbf{Configuration ($n=3$)} & \textbf{Final Cost} & \textbf{Ep.~5 Cost} & \textbf{Brk.} & \textbf{Final Pop.} & \textbf{Bk.} & \textbf{LLM Calls} & \textbf{Tokens} \\
+ & \textbf{(\$ $\downarrow$)} & \textbf{(\$ $\downarrow$)} & \textbf{($<\$930$)} & & & & \textbf{(Mean)} \\
 \midrule
-B0: Fixed Roster, No Evo & $786.9 \pm 175.6$ & $955.0 \pm 113.1$ & $2/3$ & $\mathbf{6.0 \pm 0.0}$ & $0.7$ & $\mathbf{2{,}357 \pm 182}$ & $0.00$ \\
-B1: Vanilla EoM & $1{,}029.9 \pm 7.2$ & $1{,}029.9 \pm 7.2$ & $0/3$ & $13.0 \pm 0.0$ & $1.3$ & $3{,}659 \pm 149$ & $0.00$ \\
-B2: Static High Rent ($4\times$) & $679.4 \pm 61.8$ & $930.0 \pm 148.5$ & $\mathbf{3/3}$ & $14.0 \pm 2.2$ & $9.0$ & $3{,}717 \pm 623$ & $0.00$ \\
-B3a: Anti-Cycle Tax Only & $904.5 \pm 105.9$ & $1{,}031.1 \pm 5.5$ & $2/3$ & $12.3 \pm 0.5$ & $2.0$ & $3{,}499 \pm 254$ & $1.41$ \\
-B3b: Adaptive Rent Only & $754.9 \pm 183.0$ & $1{,}035.0 \pm 0.0$ & $2/3$ & $12.3 \pm 0.5$ & $3.3$ & $3{,}775 \pm 239$ & $0.00$ \\
-B3: Tax + Adaptive Rent (Ours) & $\mathbf{668.8 \pm 61.7}$ & $\mathbf{674.0 \pm 58.2}$ & $\mathbf{3/3}$ & $12.0 \pm 0.0$ & $0.0$ & $3{,}691 \pm 65$ & $1.20$ \\
-\midrule
-\multicolumn{8}{l}{\footnotesize Per-seed final costs, medians, ranges, Episode-20 last-episode costs, token/RMB estimates, and exploratory permutation/bootstrap tests appear in Appendix Tables~\ref{tab:per_seed}--\ref{tab:stats}.} \\
+B0: Six-agent control & $786.9 \pm 215.1$ & $955.0 \pm 138.6$ & $2/3$ & $\mathbf{6.0 \pm 0.0}$ & $0.7$ & $\mathbf{2{,}357 \pm 223}$ & $20.9\text{M}$ \\
+B1: Vanilla EoM & $1{,}029.9 \pm 8.8$ & $1{,}029.9 \pm 8.8$ & $0/3$ & $13.0 \pm 0.0$ & $1.3$ & $3{,}659 \pm 182$ & $\mathbf{16.3\text{M}}$ \\
+B2: Static High Rent ($4\times$) & $679.4 \pm 75.7$ & $930.0 \pm 181.9$ & $\mathbf{3/3}$ & $14.0 \pm 2.6$ & $9.0$ & $3{,}717 \pm 764$ & $35.2\text{M}$ \\
+B3a: Anti-Cycle Tax Only & $904.5 \pm 129.7$ & $1{,}031.1 \pm 6.8$ & $2/3$ & $12.3 \pm 0.6$ & $2.0$ & $3{,}499 \pm 311$ & $19.1\text{M}$ \\
+B3b: Adaptive Rent Only & $754.9 \pm 224.1$ & $1{,}035.0 \pm 0.0$ & $2/3$ & $12.3 \pm 0.6$ & $3.3$ & $3{,}775 \pm 292$ & $40.2\text{M}$ \\
+B3: Tax + Adaptive Rent & $\mathbf{668.8 \pm 75.6}$ & $\mathbf{674.0 \pm 71.3}$ & $\mathbf{3/3}$ & $12.0 \pm 0.0$ & $0.0$ & $3{,}691 \pm 79$ & $37.2\text{M}$ \\
 \bottomrule
-\end{tabular}}
+\end{tabular}\\[0.35em]
+\scriptsize Mean tax burned per run was $1.41$ wealth units in \texttt{B3a} ($91.3$ events) and $1.20$ in \texttt{B3} ($78.7$ events). Other groups incurred zero tax.
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_main_ablation.pdf}
-  \caption{Main $6 \times 3$ ablation trajectories on CloudCast (\texttt{deepseek-chat}, all 18 runs complete to Episode~20, mean $\pm 1\sigma$ unclipped shaded bands with $\mathrm{ddof}=0$). (a) Running-best egress cost across episodes (dotted reference lines show prior GPT-5-mini baselines from~\cite{qi2026eom} for cross-paper context only); (b) active population size; (c) running-best cost vs.\ cumulative LLM API calls.}
+  \caption{Pilot trajectories. (a) Median best episode-end egress cost. Horizontal reference lines show published GPT-5-mini results~\citep{qi2026eom}. (b) Mean living population at episode end, after removals and births. Shading in (a) and (b) shows empirical $[\min,\max]$ for B1, B2, and B3. (c) Mean best episode-end cost versus mean cumulative tokens at the same episode index.}
   \label{fig:main_ablation}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/fig2_mechanism_analysis.pdf}
-  \caption{Mechanism diagnostics across all 18 complete runs. (a) Per-seed final running-best cost distribution; (b) Episode-5 mean cost vs.\ total API calls annotated with mean bankruptcies, highlighting \texttt{B3}'s early-convergence separation.}
+  \includegraphics[width=0.96\textwidth]{figures/fig2_mechanism_analysis.pdf}
+  \caption{Final cost and resources. (a) Individual trial costs, group means, and medians. (b) Group means for final cost and total reported tokens at Ep.~20. Annotations give mean cumulative bankruptcies (bk).}
   \label{fig:mechanism}
 \end{figure}
 
-\section{Mechanism Analysis and Discussion}
+\section{Results and Mechanism Diagnostics}
 \label{sec:analysis}
 
-\paragraph{1. Fixed-Roster Persistence (\texttt{B0}) vs.\ Vanilla EoM Stall under \texttt{deepseek-chat}.}
-Table~\ref{tab:main_results} and Figure~\ref{fig:main_ablation} show that \texttt{B0} (persistent workspace + fixed 6-agent roster, zero evolution/rent/births) achieves $\$786.9 \pm \$175.6$ ($2/3$ breakthroughs: $\$670.8$ on \texttt{seed2}, $\$654.8$ on \texttt{seed3}) using only $2{,}357 \pm 182$ API calls, while vanilla EoM (\texttt{B1}) stalls under \texttt{deepseek-chat} on all three trials ($\$1{,}029.9 \pm \$7.2$, $0/3$, median $\$1{,}035.0$) while expanding to $13.0$ agents and $3{,}659 \pm 149$ calls ($+55\%$ overhead). Two nuances qualify \texttt{B0}: first, \texttt{B0} is strongly bimodal---\texttt{seed1} never improves below $\$1{,}035.0$ across all 20 episodes (and even experiences $2$ bankruptcies despite $\rho_0 = 0$: \texttt{FinalizerAgent-1506} at $-\$0.03$ and \texttt{EvaluatorAgent-6850} at $-\$0.47$, driven by negative environment rewards plus bid payments, triggering $2$ \texttt{bad\_birth} / role-preservation replacements); second, from a cost-efficiency perspective, \texttt{B3} requires $3{,}691$ calls ($+56.6\%$ over \texttt{B0}'s $2{,}357$ calls; $37.2\text{M}$ vs.\ $20.9\text{M}$ mean tokens) for a $\$118.1$ mean cost reduction (exploratory permutation $p = 0.50$).
+\paragraph{Six-agent control and inference use.}
+Table~\ref{tab:main_results} and Figures~\ref{fig:main_ablation}--\ref{fig:mechanism} summarize performance and resource use. \texttt{B0} reached a final mean of $\$786.9\pm\$215.1$ and median of $\$670.8$. Two trials broke through and one stayed at $\$1{,}035$. The stalled trial replaced the bankrupt \texttt{FinalizerAgent-1506} in Ep.~8 (wealth $-0.03$) and the bankrupt \texttt{EvaluatorAgent-6850} in Ep.~10 ($-0.47$) via role-preserving repair. \texttt{B1} had no breakthroughs, finished with 13 agents in each run, and used $3{,}659$ calls on average versus $2{,}357$ for \texttt{B0}. Its mean tokens were lower ($16.3$M versus $20.9$M). \texttt{B3} used $37.2$M tokens per run, $2.28\times$ \texttt{B1} and $1.78\times$ \texttt{B0}. Relative to \texttt{B0}, this is $77.7\%$ more tokens and $56.6\%$ more calls. Pooled tokens per call ranged from $4{,}459$ in \texttt{B1} to $10{,}660$ in \texttt{B3b}. \texttt{B3} used $10{,}068$. Across conditions, trials that broke through averaged $32.31$M tokens versus $19.86$M for the other trials ($1.63\times$). Input made up $97.8\%$ of \texttt{B3}'s recorded tokens. Separating the contributions of code size, prompt size, wakeup calls, and trajectory length requires request-level telemetry.
 
-\paragraph{2. Super-Additive Early Speed, Sub-Additive Final Cost, and Empirical Mechanism Evidence.}
-Every fiscal intervention (\texttt{B2}, \texttt{B3a}, \texttt{B3b}, \texttt{B3}) improves over \texttt{B1} under \texttt{deepseek-chat}, confirming that insufficient fiscal pressure is the primary bottleneck in this setup, but the decomposition reveals an important distinction between final cost and early convergence:
-\begin{itemize}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Static High Rent (\texttt{B2}): High-Turnover Pruning and Respawn Bloat.} \texttt{B2} reaches $\$679.4 \pm \$61.8$ ($3/3$ breakthroughs: $\$645.0$, $\$627.0$, $\$766.2$, median $\$645.0$), driven by heavy bankruptcy turnover ($9.0$ bankruptcies: $12, 1, 14$ across seeds) that triggers $9.3$ \texttt{bad\_birth} repairs alongside $7.7$ \texttt{good\_birth} and $4.0$ role-preservation \texttt{force-spawning} events. Because total births ($21.0$/run) outweigh removals ($9.0$/run), high churn paradoxically inflates \texttt{B2}'s final population to the largest of any group ($14.0 \pm 2.2$, up to $16$ on \texttt{seed1}) and delays breakthroughs (Ep.~5 mean $\$930.0 \pm \$148.5$; breakthroughs at Ep.~14, Ep.~2, Ep.~16).
-  \item \textbf{Single-Factor Ablations (\texttt{B3a} and \texttt{B3b}).} Anti-cycle taxation alone (\texttt{B3a}) fires $91.3$ times per run (burning $\$1.41$), lowering final cost by $\$125.4$ relative to \texttt{B1} ($\$904.5 \pm \$105.9$, median $\$924.0$, $2/3$ breakthroughs at Ep.~11 and Ep.~6) with no Ep.~5 gain ($\$1{,}031.1 \pm \$5.5$). Adaptive rent alone (\texttt{B3b}) lowers final cost by $\$275.0$ ($\$754.9 \pm \$183.0$, median $\$627.0$, $2/3$ breakthroughs at Ep.~8 on \texttt{seed1} and Ep.~11 on \texttt{seed2}; effective rent peaking at $\$0.06$, $\$0.05$, $\$0.08$ with max stagnation streaks $4, 3, 9$), but also stays flat at Ep.~5 ($\$1{,}035.0 \pm \$0.0$).
-  \item \textbf{Combined Effect (\texttt{B3}): Early-Convergence Super-Additivity, Final-Cost Sub-Additivity.} On \emph{final cost}, a simple additive model predicts $\$1{,}029.9 - \$125.4 - \$275.0 = \$629.5$, whereas observed \texttt{B3} is $\$668.8 \pm \$61.7$ (median $\$627.0$)---$\$39.3$ \emph{worse} than additive (sub-additive), and only $\$10.6$ below \texttt{B2} (exploratory bootstrap 95\% CI $[-\$100.1, +\$80.0]$, exact permutation $p = 0.60$). On \emph{Episode-5 cost}, the pattern reverses: the additive expectation is $\$1{,}036.2$, whereas observed \texttt{B3} reaches $\mathbf{\$674.0 \pm \$58.2}$ ($-\$256.0$ vs.\ \texttt{B2}, 95\% CI $[-\$404.0, -\$50.0]$, $p = 0.20$; $-\$355.9$ vs.\ \texttt{B1}, $p = 0.10$; crossing $<\$930$ at Ep.~3, Ep.~1, Ep.~5 in $335, 136, 718$ calls).
-  \item \textbf{Direct Mechanism Diagnostics (Re-Ranking, Not Pruning).} Because \texttt{B3} records $0.0$ bankruptcies across all three trials ($3.0$ \texttt{good\_birth}, $3.0$ \texttt{bad\_birth}, $0.0$ \texttt{force-spawning}, final population $12.0 \pm 0.0$), its gains cannot be attributed to bankruptcy pruning. Inspecting per-episode trajectories shows gentle fiscal modulation: \texttt{B3} burns $\$1.20$ over $78.7$ cycle events (bids spanning $\$0.000$--$\$0.085$; terminal agent wealth spanning $\$0.82$--$\$4.37$ on \texttt{seed1}, $\$0.95$--$\$5.25$ on \texttt{seed2}, and $\$0.06$--$\$1.84$ on \texttt{seed3}), while adaptive rent peaks at $\$0.04$ (max streak $2$, Ep.~1--5 rents $[0.03, 0.04, 0.02, 0.02, 0.02]$) on \texttt{seed1}, $\$0.03$ (max streak $1$, Ep.~1--5 all $0.02$) on \texttt{seed2}, and $\$0.06$ (max streak $4$, Ep.~1--5 $[0.03, 0.04, 0.05, 0.06, 0.02]$) on \texttt{seed3}. Cycle timing is mixed across trials: \texttt{seed1} and \texttt{seed3} experience $7$ and $25$ taxed cycles prior to their breakthroughs (Ep.~3 and Ep.~5), whereas \texttt{seed2} breaks through on Episode~1 before any prior-episode tax or rent ramp can act ($0$ pre-breakthrough cycles, $8$ on Ep.~1, $71$ after). Across all episodes in \texttt{B3}, $14/58$ ($24.1\%$) taxed-cycle episodes are followed within 1--2 episodes by a cost improvement vs.\ $44/58$ ($75.9\%$) without improvement (\texttt{B3a}: $11/55 = 20.0\%$ vs.\ $44/55 = 80.0\%$). Together, these diagnostics point to \emph{wealth re-ranking and birth steering prior to destructive turnover}, while also showing that observational cycle counts alone do not separate productive review loops from unproductive cycles.
-\end{itemize}
+\paragraph{Turnover and single-rule ablations.}
+All four fiscal variants had a lower observed final mean than \texttt{B1}. \texttt{B2} reached $\$679.4\pm\$75.7$ (median $\$645.0$) with three breakthroughs and $12,1,14$ bankruptcies across the trials. It averaged 17 births per run ($7.7$ good and $9.3$ bad, including $4.0$ forced repairs) and ended with $16,11,15$ agents. Every run satisfies $\text{Final Pop.}=6+\text{GB}+\text{BB}-\text{Bk.}$ \texttt{B3a} reached $\$904.5\pm\$129.7$, a $\$125.40$ reduction from \texttt{B1}, with breakthroughs at Ep.~11 and Ep.~6. It burned $1.41$ wealth units over $91.3$ events per run. \texttt{B3b} reached $\$754.9\pm\$224.1$, a $\$275.00$ reduction from \texttt{B1}, with breakthroughs at Ep.~8 and Ep.~11. Its peak rents were $0.06,0.05,0.08$, with longest reward-stagnation streaks of $4,3,9$.
 
-\paragraph{3. Prompt Evolution Case Study.}
-Inspecting the final population of \texttt{B3\_seed1} (best cost $\$623.2$, $-39.8\%$ vs.\ seed) illustrates incremental prompt refinements built on top of the founder prompts. While baseline role discipline---such as single-read turns, avoiding redundant re-reads, and reporting pass/fail stderr snippets---is already specified in the founder prompts, evolved descendants append more specific operational heuristics: \texttt{ReaderAgent-1011} (\texttt{good\_birth}, wealth $\$4.04$) adds an instruction to state the target hypothesis before reading, select the smallest discriminating read, and separate raw observations from tentative inferences; similarly, \texttt{BuilderAgent-6158} (\texttt{bad\_birth}, wealth $\$2.28$) appends a \emph{Do/Don't} verification checklist requiring a minimal functional smoke test beyond compilation (\emph{``Don't accept `it compiles' as proof it works''}) and explicitly flagging unchanged or regressed outputs.
+\paragraph{Combined rules.}
+\texttt{B3} finished at $\$668.8\pm\$75.6$ (median $\$627.0$), $\$10.65$ below the \texttt{B2} mean (two-sided permutation $p=0.60$). Across \texttt{B1}, \texttt{B3a}, \texttt{B3b}, and \texttt{B3}, the descriptive final-cost interaction contrast is $+\$39.25$: the additive prediction is $\$629.50$. \texttt{B3} averaged three good births and three bad births and had zero bankruptcies or forced repairs, ending each trial with 12 agents. It burned $1.20$ wealth units over $78.7$ events per run. Bids on taxed handoffs were about $0.055$--$0.085$. Final wealth ranges by trial were $0.82$--$4.37$, $0.95$--$5.25$, and $0.06$--$1.84$. Rent peaked at $0.04,0.03,0.06$, with longest streaks of $2,1,4$. In \texttt{B3 seed2}, Ep.~3 repeated the preceding $\$627$ terminal cost and still paid a base rent of $0.02$, illustrating how path payouts can suppress the rent ramp during a cost plateau.
+
+\paragraph{Timing of breakthroughs and taxed returns.}
+\texttt{B3}'s mean best episode-end cost by Ep.~5 was $\$674.0\pm\$71.3$, versus $\$1{,}029.9$ for \texttt{B1} and $\$930.0$ for \texttt{B2} ($p=0.10$ and $p=0.20$, respectively). The first breakthroughs were $\$756$ at Ep.~3, $\$729$ at Ep.~1, and $\$756$ at Ep.~5, in trial order. The first two occurred before any new agent could act. There were eight taxed handoffs in seed2's breakthrough episode. Taxes already changed the balance ledger in those episodes, while the first opportunity to change the roster through scheduled selection was at the end of Ep.~3. The third breakthrough came after one scheduled birth. The timing and the interrupted prefixes in Appendix~\ref{app:sensitivity} limit causal interpretation of the early gap.
+
+For a descriptive lag check, we restricted taxed episodes to Ep.~1--18, requiring a full two-episode follow-up. A hit is a strictly lower running-best episode-end cost in either of the next two episodes compared with the cost through the taxed episode. We observed improvements after $10/52$ taxed episodes in \texttt{B3} ($19.2\%$) and $8/50$ in \texttt{B3a} ($16.0\%$). Episodes overlap, cluster within runs, and mix productive and unproductive return patterns. This statistic describes timing.
+
+\paragraph{Prompt evolution example.}
+In \texttt{B3 seed1}, the final population included a Reader born by good birth at Ep.~6 (final wealth $4.04$) and a Builder born by bad birth at Ep.~12 (final wealth $2.28$). The Reader's descendant prompt adds an explicit hypothesis and a discriminating read, with a distinction between observation and inference. The Builder's descendant prompt adds a minimal functional smoke test and instructions to flag unchanged or regressed outputs. Their founder prompts already included targeted single reads and concrete pass/fail reporting. The additions postdate the first breakthrough in this trial, which later reached $\$623.25$ ($39.8\%$ below the seed).
 
 \section{Limitations and Future Work}
 \label{sec:limitations}
-We highlight five concrete limitations of this pilot study:
-\begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Single Domain and Single Backbone.} All 18 controlled runs evaluate CloudCast under \texttt{deepseek-chat}; no second domain (e.g., FrontierScience-Research, MATH) and no second LLM backbone were tested in the ablation. Although our fiscal rules are domain-agnostic by design, empirical behavior is strongly backbone-dependent: an exploratory 10-episode Kaggle pilot using \texttt{Qwen2.5-Coder-14B-Instruct-AWQ} stayed near score $0$, and we did not run head-to-head \texttt{openai/gpt-5-mini} or DeepSeek \texttt{best-of-30} baselines. Likewise, the $\$930$ breakthrough threshold is adopted from the prior GPT-5-mini OpenEvolve baseline~\cite{qi2026eom,sharma2025openevolve} rather than a DeepSeek-matched baseline.
-  \item \textbf{Small Sample Size and Hyperparameter Selection.} With $n = 3$ trials per condition, statistical power is limited: Fisher's exact test for $3/3$ vs.\ $0/3$ breakthroughs yields two-sided $p = 0.10$, and the minimum attainable two-sided exact permutation $p$-value between two groups of size $3$ is $2/\binom{6}{3} = 0.10$. The fiscal hyperparameters $(\tau_{\mathrm{cyc}}=0.25, w=4, \alpha_{\mathrm{stag}}=0.5, m_{\max}=4.0)$ were fixed heuristically prior to the \texttt{seed1} pilot based on bid and rent scales, with \texttt{seeds 2--3} serving as confirmatory replicates rather than an independent holdout. A systematic sensitivity sweep over $(\tau_{\mathrm{cyc}}, w, \alpha_{\mathrm{stag}})$ (e.g., 9--18 runs, $\sim$CNY~72--144) and larger $n \ge 5$ replications remain future work.
-  \item \textbf{Observational Ambiguity of Cycle Events.} Because $I_t^{\mathrm{cyc}}$ flags any short-horizon return to a recent winner, our logged cycle counts cannot distinguish productive edit-test-edit review loops from unproductive handoff loops; $75.9\%$ of taxed-cycle episodes in \texttt{B3} are not followed by an improvement within 1--2 episodes, and \texttt{B3\_seed2} broke through on Episode~1 before prior-episode fiscal feedback could accumulate.
-  \item \textbf{Aggregated Call Accounting.} Our instrumented \texttt{LocalhostClient} aggregates wakeup, action, and birth/mutation LLM calls into a single counter rather than breaking out wakeup overhead separately.
-  \item \textbf{Churn--Population Coupling.} Our \texttt{B2} results show that role-preservation \texttt{force-spawning} interacts with periodic births to expand population size under high bankruptcy churn; pairing adaptive rent with a dynamic birth throttle or population-linked rent floor is a natural next step to bring total API calls closer to the fixed-roster \texttt{B0} regime.
-\end{enumerate}
+The pilot uses one benchmark, one backbone, and three complete trials per condition. The five verifier scenarios are also the optimization target. The cross-paper $\$930$ threshold comes from a GPT-5-mini baseline, and the six-agent control retains forced repairs. Our exact tests are exploratory and require exchangeability under the null, with a minimum two-sided permutation $p=0.10$. The run-completion rule and unequal numbers of attempts can affect measured differences. The interrupted prefixes and per-trial results provide context for that uncertainty.
+
+The tax indicator identifies recent returns by agent identity. A useful next analysis is to classify these handoffs using observed file edits and verifier outcomes and trace whether tax changes the rank of candidate parents. Rent uses the reward that the task has already credited, including repeated payouts on a cost plateau. Comparing that signal with changes in verifier cost would test how the reset definition influences selection. A follow-up could also predefine the retry policy and match inference budgets across groups. Appendix~\ref{app:sensitivity} gives a descriptive comparison at 14M tokens using the existing checkpoints.
 
 \section{Conclusion}
-We revisited \emph{Economy of Minds} on persistent CloudCast code optimization under \texttt{deepseek-chat}, showing that vanilla EoM (\texttt{B1}) stalls ($0/3$ breakthroughs, $\$1{,}029.9 \pm \$7.2$) while a fixed 6-agent persistent-workspace control (\texttt{B0}) already reaches $\$786.9 \pm \$175.6$ in fewer calls. Introducing decentralized anti-cycle taxation and stagnation-adaptive rent---supported by a one-episode negative-drift proposition and an 18-run controlled pilot---overturns vanilla EoM's stall across all fiscal variants. Combining both mechanisms (\texttt{B3}) yields super-additive early convergence ($\mathbf{\$674.0 \pm \$58.2}$ by Episode~5) and stable, zero-bankruptcy dynamics ($12.0 \pm 0.0$ agents, $3/3$ breakthroughs), while performing sub-additively and within noise of static high rent (\texttt{B2}) on final cost ($\mathbf{\$668.8 \pm \$61.7}$ vs.\ $\$679.4 \pm \$61.8$).
+In this DeepSeek CloudCast pilot, the six-agent control achieved breakthroughs in two of three complete trials. The static high-rent and combined conditions each broke through in all three, with sharply different observed turnover. The accounting result gives a conditional mechanism for wealth erosion on taxed internal handoffs. The early trial timing and reward-based rent resets identify where stronger evidence is needed to connect fiscal selection to optimization outcomes.
 
-\bibliographystyle{plain}
+\paragraph{Acknowledgments and AI-Assistance Disclosure.}
+Gemini, Codex, and DeepSeek assisted with coding, auditing, and drafting during experimentation and manuscript preparation. The author takes responsibility for the design, code, analyses, and claims in this manuscript.
+
+\bibliographystyle{abbrvnat}
+\begingroup
+\raggedright
 \bibliography{references}
+\endgroup
 
 \appendix
 \section{Per-Seed Breakdown and Exploratory Statistical Tests}
 \label{app:details}
 
-Table~\ref{tab:per_seed} reports per-seed running-best final costs, Episode-5 costs, raw Episode-20 last-episode costs, medians, ranges, calls to breakthrough ($<\$930$), total token consumption, token-proportional estimated RMB spend (allocating the total CNY~140 API spend across the 18 runs in proportion to each group's total tokens), and mean birth/respawn counts (\texttt{good\_birth} / \texttt{bad\_birth} / role-preservation \texttt{force-spawning}). Table~\ref{tab:stats} reports exploratory pairwise comparisons using 10,000-resample bootstrap 95\% confidence intervals and exact two-sided permutation tests ($\binom{6}{3} = 20$ permutations).
+Tables~\ref{tab:per_seed_costs} and~\ref{tab:per_seed_ops} give the per-trial outcomes and resource use. Table~\ref{tab:stats} enumerates all $\binom{6}{3}=20$ allocations and uses the absolute difference of group means as the two-sided test statistic, with an unpaired comparison under the exchangeability assumption. The analysis code accompanies the manuscript in the \href{https://github.com/imyuniverse/fiscal-mechanisms-eom}{study repository}. The read-only script \texttt{scripts/audit\_dirb.py} recomputes results and attempt summaries when the run artifacts are available locally.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
-\caption{Per-seed breakdown across all 18 complete runs (\texttt{deepseek-chat}, 20 episodes). Final Cost is running-best cost by Ep.~20; Ep.~20 Last is the raw final-episode cost. GB/BB/FS denote mean \texttt{good\_birth}, \texttt{bad\_birth}, and role-preservation \texttt{force-spawning} counts per run. Est.\ RMB allocates the total CNY~140 spend proportionally to group tokens.}
-\label{tab:per_seed}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccccc}
-\toprule
-\textbf{Group} & \textbf{Final Cost [s1, s2, s3]} & \textbf{Med.\ [Range]} & \textbf{Ep.~5 [s1, s2, s3]} & \textbf{Ep.~20 Last [s1, s2, s3]} & \textbf{Calls to $<\$930$ (Ep.)} & \textbf{Tokens (Sum)} & \textbf{Est.\ RMB} & \textbf{GB / BB / FS} \\
-\midrule
-B0 & $[1035.0,\, 670.8,\, 654.8]$ & $670.8$ $[654.8, 1035.0]$ & $[1035.0,\, 1035.0,\, 795.0]$ & $[1035.0,\, 670.8,\, 654.8]$ & $[\text{--},\, 1343\text{ (12)},\, 542\text{ (4)}]$ & $62.73\text{M}$ & CNY~17.3 & $0.0 / 0.7 / 0.7$ \\
-B1 & $[1035.0,\, 1019.7,\, 1035.0]$ & $1035.0$ $[1019.7, 1035.0]$ & $[1035.0,\, 1019.7,\, 1035.0]$ & $[1035.0,\, 1065.0,\, 1035.0]$ & $[\text{--},\, \text{--},\, \text{--}]$ & $48.95\text{M}$ & CNY~13.5 & $5.3 / 3.0 / 1.0$ \\
-B2 & $[645.0,\, 627.0,\, 766.2]$ & $645.0$ $[627.0, 766.2]$ & $[1035.0,\, 720.0,\, 1035.0]$ & $[867.0,\, 627.0,\, 766.2]$ & $[2471\text{ (14)},\, 271\text{ (2)},\, 3210\text{ (16)}]$ & $105.64\text{M}$ & CNY~29.2 & $7.7 / 9.3 / 4.0$ \\
-B3a & $[1023.3,\, 924.0,\, 766.2]$ & $924.0$ $[766.2, 1023.3]$ & $[1023.3,\, 1035.0,\, 1035.0]$ & $[1023.3,\, 1065.0,\, 1086.0]$ & $[\text{--},\, 1655\text{ (11)},\, 874\text{ (6)}]$ & $57.31\text{M}$ & CNY~15.8 & $4.3 / 4.0 / 0.7$ \\
-B3b & $[627.0,\, 624.0,\, 1013.7]$ & $627.0$ $[624.0, 1013.7]$ & $[1035.0,\, 1035.0,\, 1035.0]$ & $[627.0,\, 624.0,\, 1065.0]$ & $[1221\text{ (8)},\, 1459\text{ (11)},\, \text{--}]$ & $120.72\text{M}$ & CNY~33.3 & $4.3 / 5.3 / 1.3$ \\
-B3 & $[623.2,\, 627.0,\, 756.0]$ & $627.0$ $[623.2, 756.0]$ & $[639.0,\, 627.0,\, 756.0]$ & $[627.0,\, 627.0,\, 867.0]$ & $[335\text{ (3)},\, 136\text{ (1)},\, 718\text{ (5)}]$ & $111.49\text{M}$ & CNY~30.8 & $3.0 / 3.0 / 0.0$ \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{Exploratory pairwise comparisons ($n=3$ per group). Negative differences favor \texttt{B3}. Bootstrap 95\% CIs use $10{,}000$ resamples; exact two-sided permutation $p$-values enumerate all $\binom{6}{3}=20$ assignments (minimum attainable $p = 0.10$, so none reach $p < 0.05$).}
-\label{tab:stats}
+\caption{Episode-end costs in dollars. Final and Ep.~5 are best episode-end costs through the named horizons, including the seed baseline. Ep.~20 Last is the raw verified egress cost of the workspace at the end of Ep.~20.}
+\label{tab:per_seed_costs}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Comparison} & \textbf{Metric} & \textbf{Mean Diff.\ (\$)} & \textbf{Bootstrap 95\% CI (\$)} & \textbf{Exact Perm.\ $p$} \\
+\textbf{Group} & \textbf{Final Cost [s1, s2, s3]} & \textbf{Med.\ [Range]} & \textbf{Ep.~5 [s1, s2, s3]} & \textbf{Ep.~20 Last [s1, s2, s3]} \\
 \midrule
-B3 vs.\ B1 & Final Cost & $-361.1$ & $[-410.5,\; -279.0]$ & $0.10$ \\
-B3 vs.\ B1 & Ep.~5 Cost & $-355.9$ & $[-404.0,\; -273.9]$ & $0.10$ \\
-B3 vs.\ B2 & Final Cost & $-10.6$ & $[-100.1,\; +80.0]$ & $0.60$ \\
-B3 vs.\ B2 & Ep.~5 Cost & $-256.0$ & $[-404.0,\; -50.0]$ & $0.20$ \\
-B3 vs.\ B0 & Final Cost & $-118.1$ & $[-365.0,\; +52.9]$ & $0.50$ \\
-B3 vs.\ B0 & Ep.~5 Cost & $-281.0$ & $[-404.0,\; -119.0]$ & $0.10$ \\
+B0 & $[1035.0,\, 670.8,\, 654.8]$ & $670.8$ $[654.8, 1035.0]$ & $[1035.0,\, 1035.0,\, 795.0]$ & $[1035.0,\, 670.8,\, 654.8]$ \\
+B1 & $[1035.0,\, 1019.7,\, 1035.0]$ & $1035.0$ $[1019.7, 1035.0]$ & $[1035.0,\, 1019.7,\, 1035.0]$ & $[1035.0,\, 1065.0,\, 1035.0]$ \\
+B2 & $[645.0,\, 627.0,\, 766.2]$ & $645.0$ $[627.0, 766.2]$ & $[1035.0,\, 720.0,\, 1035.0]$ & $[867.0,\, 627.0,\, 766.2]$ \\
+B3a & $[1023.3,\, 924.0,\, 766.2]$ & $924.0$ $[766.2, 1023.3]$ & $[1023.3,\, 1035.0,\, 1035.0]$ & $[1023.3,\, 1065.0,\, 1086.0]$ \\
+B3b & $[627.0,\, 624.0,\, 1013.7]$ & $627.0$ $[624.0, 1013.7]$ & $[1035.0,\, 1035.0,\, 1035.0]$ & $[627.0,\, 624.0,\, 1065.0]$ \\
+B3 & $[623.25,\, 627.0,\, 756.0]$ & $627.0$ $[623.25, 756.0]$ & $[639.0,\, 627.0,\, 756.0]$ & $[627.0,\, 627.0,\, 867.0]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Resource use and births. Breakthrough calls are cumulative at the end of the first episode below $\$930$, including later calls in that episode. Tok/Call pools tokens and calls within a group. Birth statistics are means per run, with forced role repair (FS) counted within bad births (BB).}
+\label{tab:per_seed_ops}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Group} & \textbf{Calls at $<\$930$ (Ep.) [s1, s2, s3]} & \textbf{Tokens (sum)} & \textbf{Tok/Call} & \textbf{GB / BB (incl.\ FS)} \\
+\midrule
+B0 & $[\text{--},\, 1343\text{ (12)},\, 542\text{ (4)}]$ & $62.73\text{M}$ & $8{,}872$ & $0.0 / 0.7$ $(0.7)$ \\
+B1 & $[\text{--},\, \text{--},\, \text{--}]$ & $48.95\text{M}$ & $4{,}459$ & $5.3 / 3.0$ $(1.0)$ \\
+B2 & $[2471\text{ (14)},\, 271\text{ (2)},\, 3210\text{ (16)}]$ & $105.64\text{M}$ & $9{,}475$ & $7.7 / 9.3$ $(4.0)$ \\
+B3a & $[\text{--},\, 1655\text{ (11)},\, 874\text{ (6)}]$ & $57.31\text{M}$ & $5{,}459$ & $4.3 / 4.0$ $(0.7)$ \\
+B3b & $[1221\text{ (8)},\, 1459\text{ (11)},\, \text{--}]$ & $120.72\text{M}$ & $10{,}660$ & $4.3 / 5.3$ $(1.3)$ \\
+B3 & $[335\text{ (3)},\, 136\text{ (1)},\, 718\text{ (5)}]$ & $111.49\text{M}$ & $10{,}068$ & $3.0 / 3.0$ $(0.0)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Exploratory two-sided permutation tests over all $\binom{6}{3}=20$ assignments. The minimum attainable $p$ is $0.10$. Negative differences favor \texttt{B3}.}
+\label{tab:stats}
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Comparison} & \textbf{Metric} & \textbf{Mean Diff.\ (\$)} & \textbf{Median Diff.\ (\$)} & \textbf{Exact Perm.\ $p$} \\
+\midrule
+B3 vs.\ B1 & Final Cost & $-361.15$ & $-408.0$ & $0.10$ \\
+B3 vs.\ B1 & Ep.~5 Cost & $-355.90$ & $-396.0$ & $0.10$ \\
+B3 vs.\ B2 & Final Cost & $-10.65$ & $-18.0$ & $0.60$ \\
+B3 vs.\ B2 & Ep.~5 Cost & $-256.00$ & $-396.0$ & $0.20$ \\
+B3 vs.\ B0 & Final Cost & $-118.10$ & $-43.8$ & $0.50$ \\
+B3 vs.\ B0 & Ep.~5 Cost & $-281.00$ & $-396.0$ & $0.10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Interrupted Attempts and Endpoint Sensitivity}
+\label{app:sensitivity}
+
+Table~\ref{tab:attempts} shows every preserved attempt excluded from the 20-episode analysis. Combining the first incomplete attempts for B3 seed2 and seed3 with the completed seed1 gives an illustrative Ep.~5 mean of $\$767.00$. Using the second attempts gives $\$813.40$, versus $\$674.00$ using the two completed attempts. These comparisons reuse the same completed seed1.
+
+\begin{table}[H]
+\centering
+\caption{Interrupted attempts. Costs use the primary best episode-end definition. A dash indicates that Ep.~5 was not reached. The four interrupted B3 attempts logged HTTP~402.}
+\label{tab:attempts}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Configuration and trial} & \textbf{Attempt} & \textbf{Episodes complete} & \textbf{Ep.~5 best (\$)} \\
+\midrule
+B0 seed1 & 1 & 0 & -- \\
+B1 seed1 & 1 & 1 & -- \\
+B3 seed2 & 1 & 19 & 1035.00 \\
+B3 seed2 & 2 & 15 & 766.20 \\
+B3 seed3 & 1 & 17 & 627.00 \\
+B3 seed3 & 2 & 19 & 1035.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sensitivity} compares the primary endpoint with the best clean verifier result at any point in a run, using the saved best-score field. For example, B0 seed2 first verified a sub-\$930 program during Ep.~8, but its first sub-\$930 episode-end cost was in Ep.~12. Using the all-verifier score changes three final values and six trajectories across the 18 runs. Breakthrough counts remain the same. The budget view uses each run's latest saved checkpoint within 14M tokens, with no interpolation.
+
+\begin{table}[H]
+\centering
+\caption{Sensitivity to endpoint and token budget. Entries are mean egress costs in dollars over three complete trials. All-verifier costs include in-episode verified candidates and terminal evaluations.}
+\label{tab:sensitivity}
+\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Group} & \textbf{Best episode-end, Ep.~20} & \textbf{Best all verifier} & \textbf{At 14M tokens} \\
+\midrule
+B0  & 786.85  & 784.85  & 806.25 \\
+B1  & 1029.90 & 1029.90 & 1029.90 \\
+B2  & 679.40  & 679.40  & 929.80 \\
+B3a & 904.50  & 903.30  & 904.50 \\
+B3b & 754.90  & 754.50  & 905.10 \\
+B3  & 668.75  & 668.75  & 670.00 \\
 \bottomrule
 \end{tabular}
 \end{table}

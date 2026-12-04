@@ -108,5 +108,11 @@ CLAUDE.md
 # Keep vector PDF figures for the paper
 !paper/figures/*.pdf
 
+# Local LaTeX build intermediates
+/paper/main.aux
+/paper/main.bbl
+/paper/main.blg
+/paper/main.out
+
 # Unpacked staging folder (tracked via paper/arxiv_submission.tar.gz)
 paper/arxiv_submission/
