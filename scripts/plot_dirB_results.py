@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Aggregate Direction B (B0-B3) CloudCast ablation JSONs and render paper-grade figures."""
+"""Aggregate Direction B (B0-B3) CloudCast ablation JSONs and render quick exploratory plots.
+
+NOTE: This is an early exploratory plotting script. For official paper figures
+and canonical statistics, use scripts/generate_paper_figures.py and
+scripts/audit_dirb.py (sample standard deviation, ddof=1).
+"""
 
 from __future__ import annotations
 
@@ -93,13 +98,13 @@ def main():
         xs = np.arange(1, cost_mat.shape[1] + 1)
 
         # Panel 1: Best Egress Cost vs Episode
-        mean_c, std_c = cost_mat.mean(axis=0), cost_mat.std(axis=0)
+        mean_c, std_c = cost_mat.mean(axis=0), cost_mat.std(axis=0, ddof=1)
         axes[0].plot(xs, mean_c, label=f"{label} (n={len(runs)})", color=color, linestyle=ls, lw=2)
         if len(runs) > 1:
             axes[0].fill_between(xs, mean_c - std_c, mean_c + std_c, color=color, alpha=0.15)
 
         # Panel 2: Population Size vs Episode
-        mean_p, std_p = pop_mat.mean(axis=0), pop_mat.std(axis=0)
+        mean_p, std_p = pop_mat.mean(axis=0), pop_mat.std(axis=0, ddof=1)
         axes[1].plot(xs, mean_p, label=label, color=color, linestyle=ls, lw=2)
         if len(runs) > 1:
             axes[1].fill_between(xs, mean_p - std_p, mean_p + std_p, color=color, alpha=0.15)
@@ -113,7 +118,7 @@ def main():
                 label,
                 len(runs),
                 cost_mat[:, -1].mean(),
-                cost_mat[:, -1].std(),
+                cost_mat[:, -1].std(ddof=1),
                 pop_mat[:, -1].mean(),
                 bk_mat[:, -1].mean(),
                 calls_mat[:, -1].mean(),
