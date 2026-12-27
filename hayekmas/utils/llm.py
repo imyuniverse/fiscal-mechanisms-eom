@@ -642,6 +642,35 @@ class LocalhostClient(LLMClient):
                     self.usage_stats["completion_tokens"] += int(usage.get("completion_tokens") or 0)
                     self.usage_stats["total_tokens"] += int(usage.get("total_tokens") or 0)
                 choices = data.get("choices") or []
+                if os.getenv("EOM_RESPONSE_DIAGNOSTICS") == "1":
+                    # Metadata only. Never log text, tool arguments or reasoning.
+                    choice = (choices[0] or {}) if choices else {}
+                    msg = choice.get("message") or {}
+                    body = msg.get("content")
+                    parts = ([body] if isinstance(body, str) else
+                             [p.get("text") for p in body if isinstance(p, dict)]
+                             if isinstance(body, list) else [])
+                    visible = "".join(p for p in parts if isinstance(p, str))
+                    finish = choice.get("finish_reason")
+                    details = usage.get("completion_tokens_details") or {}
+                    if not isinstance(details, dict):
+                        details = {}
+                    def count(value):
+                        return value if type(value) is int else None
+                    logger.log("EOM_RESPONSE " + json.dumps({
+                        "http_attempt": attempt + 1,
+                        "finish": finish if finish in (None, "length", "stop", "tool_calls",
+                                                       "content_filter", "function_call") else "other",
+                        "choice": bool(choices), "content_type": type(body).__name__,
+                        "content_chars": len(visible.strip()), "tools": bool(msg.get("tool_calls")),
+                        "reasoning_present": bool(msg.get("reasoning_content")),
+                        "fallback": body is None and bool(msg.get("reasoning_content")),
+                        "wrapper": "<tool_call" in visible, "open": "<code>" in visible,
+                        "close": "</code>" in visible, "limit": count(payload.get("max_tokens")),
+                        "input": count(usage.get("prompt_tokens")),
+                        "output": count(usage.get("completion_tokens")),
+                        "reasoning": count(details.get("reasoning_tokens")),
+                    }))
                 if not choices:
                     return ""
                 message = choices[0].get("message") or {}

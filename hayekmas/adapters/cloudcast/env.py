@@ -258,6 +258,26 @@ class CloudcastEnv(BaseEnv):
         }
 
         display_text = action.thought or step_text
+        # Opt-in diagnostic. Keep the original execution gate and never
+        # complete missing tags or resubmit a request. Only change feedback.
+        if os.getenv("EOM_CLOUDCAST_FORMAT_FEEDBACK") == "1":
+            record = self.action_history[self.step_count]
+            wrapped = "<tool_call" in step_text.partition("<code>")[0]
+            if not action.is_code_action and (wrapped or "<code>" in step_text or not step_text):
+                issue = "empty" if not step_text else "invalid_format"
+                display_text = (
+                    f"[{issue}] No code ran. For a tool action, return one complete "
+                    "Python block delimited by <code> and </code> using only listed tools. "
+                    "Do not add tool-call wrappers."
+                )
+                record.update(raw_text=step_text, text=display_text, format_status=issue)
+            elif wrapped and action.is_code_action:
+                # Avoid leaking the outer wrapper into state or failure traces.
+                prefix = step_text.partition("<tool_call")[0].strip()
+                normalized = prefix + "\n<code>" + action.code + "</code>"
+                display_text = action.thought if action.thought and "<tool_call" not in action.thought else normalized
+                record.update(raw_text=step_text, text=normalized,
+                              format_status="wrapped_code")
         author_prefix = f"[{action.author}] " if action.author else ""
         if display_text:
             self.state += f"\n\n{author_prefix}{display_text}"
@@ -755,7 +775,8 @@ class CloudcastEnv(BaseEnv):
                 "role": data.get("role", ""),
                 "is_code_action": bool(data.get("is_code_action")),
                 "is_final": bool(data.get("is_final")),
-                "text": data.get("text", ""),
+                "text": data.get("raw_text", data.get("text", "")),
+                **({"format_status": data["format_status"]} if "format_status" in data else {}),
             }
             for step, data in sorted(self.action_history.items())
         ]
